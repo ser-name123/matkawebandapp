@@ -123,13 +123,11 @@ class Adminsettingcontroller extends MY_AdminController {
 		header('Content-Type: application/json');
 		$id = trim((string)$this->input->post('account_id'));
 		$upi_id = trim((string)$this->input->post('upi_payment_id'));
-		$google_upi_payment_id = trim((string)$this->input->post('google_upi_payment_id'));
-		$phonepay_upi_payment_id = trim((string)$this->input->post('phonepay_upi_payment_id'));
 
 		$adminData = array(
 			'upi_payment_id' => $upi_id,
-			'phonepay_upi_payment_id' => $phonepay_upi_payment_id,
-			'google_upi_payment_id' => $google_upi_payment_id,
+			'phonepay_upi_payment_id' => $upi_id,
+			'google_upi_payment_id' => $upi_id,
 			'insert_date' => $this->insert_date
 		);
 

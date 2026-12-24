@@ -1433,11 +1433,9 @@ jQuery(function ($) {
 
 	$("#adminUPIFrm").submit(function (e) {
 		var upi_payment_id = $("#upi_payment_id").val();
-		var google_upi_payment_id = $("#google_upi_payment_id").val();
-		var phonepay_upi_payment_id = $("#phonepay_upi_payment_id").val();
 
-		if (upi_payment_id == '' && google_upi_payment_id == '' && phonepay_upi_payment_id == '') {
-			$("#error_upi").html(valid.error('Please enter at least one UPI Id')).fadeIn('slow').delay(2500).fadeOut('slow');
+		if (upi_payment_id == '') {
+			$("#error_upi").html(valid.error('Please enter UPI Payment ID')).fadeIn('slow').delay(2500).fadeOut('slow');
 		} else {
 			$("#upiSubmitBtn").attr("disabled", true);
 			var changeBtn = $("#upiSubmitBtn").html();

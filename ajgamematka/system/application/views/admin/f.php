@@ -60,25 +60,16 @@
 						<form class="theme-form mega-form" id="adminUPIFrm" name="adminUPIFrm" method="post">
 							<input type="hidden" name="account_id" value="<?php if(isset($bank_id)){ echo $bank_id; }?>">
 							
-							
+							<?php
+								$single_upi = '';
+								if (!empty($google_upi_payment_id)) $single_upi = $google_upi_payment_id;
+								elseif (!empty($upi_payment_id)) $single_upi = $upi_payment_id;
+								elseif (!empty($phonepay_upi_payment_id)) $single_upi = $phonepay_upi_payment_id;
+							?>
 							<div class="row">
 								<div class="form-group col-12">
-									<label class="col-form-label">Google UPI Payment Id</label>
-									<input class="form-control" type="text" name="google_upi_payment_id" id="google_upi_payment_id"  value="<?php if(isset($google_upi_payment_id)){ echo $google_upi_payment_id; }?>" placeholder="Enter google upi payment id">
-								</div>
-							</div>
-							
-							<div class="row">
-								<div class="form-group col-12">
-									<label class="col-form-label">Phone Pe UPI Payment Id</label>
-									<input class="form-control" type="text" name="phonepay_upi_payment_id" id="phonepay_upi_payment_id"  value="<?php if(isset($phonepay_upi_payment_id)){ echo $phonepay_upi_payment_id; }?>" placeholder="Enter phonepay upi payment id">
-								</div>
-							</div>
-							
-							<div class="row">
-								<div class="form-group col-12">
-									<label class="col-form-label">Other UPI Payment Id</label>
-									<input class="form-control" type="text" name="upi_payment_id" id="upi_payment_id"  value="<?php if(isset($upi_payment_id)){ echo $upi_payment_id; }?>" placeholder="Enter upi payment id">
+									<label class="col-form-label">UPI Payment ID</label>
+									<input class="form-control" type="text" name="upi_payment_id" id="upi_payment_id" value="<?php echo htmlspecialchars($single_upi); ?>" placeholder="Enter UPI ID (e.g. name@bank)">
 								</div>
 							</div>
 							
