@@ -39,7 +39,7 @@ class Adminsettingcontroller extends MY_AdminController {
 			{
 				foreach($admin_setting as $rs)
 				{
-					$this->data['id']=$rs->id;
+					$this->data['bank_id']=$rs->id;
 					$this->data['ac_holder_name']=$rs->ac_holder_name;
 					$this->data['account_number']=$rs->account_number;
 					$this->data['ifsc_code']=$rs->ifsc_code;
@@ -54,7 +54,7 @@ class Adminsettingcontroller extends MY_AdminController {
 			{
 				foreach($admin_setting as $rs)
 				{
-					$this->data['id']=$rs->id;
+					$this->data['app_link_id']=$rs->id;
 					$this->data['app_link']=$rs->app_link;
 					$this->data['content']=$rs->content;
 				}
@@ -96,28 +96,31 @@ class Adminsettingcontroller extends MY_AdminController {
 	
 	public function addAdminBankDetail()
 	{
-		$id = trim($this->input->post('account_id'));
-		$ac_name = trim($this->input->post('ac_name'));
-		$ac_number = trim($this->input->post('ac_number'));
-		$ifsc_code = trim($this->input->post('ifsc_code'));
-		/* $upi_payment_id = trim($this->input->post('upi_payment_id')); */
+		header('Content-Type: application/json');
+		$id = trim((string)$this->input->post('account_id'));
+		$ac_name = trim((string)$this->input->post('ac_name'));
+		$ac_number = trim((string)$this->input->post('ac_number'));
+		$ifsc_code = trim((string)$this->input->post('ifsc_code'));
 		
 		$adminData = array(
 			'ac_holder_name' => ucwords($ac_name),
 			'account_number' => $ac_number,
-			/* 'upi_payment_id' => $upi_payment_id, */
 			'ifsc_code' => $ifsc_code,
-			'insert_date'=>$this->insert_date
-			);
+			'insert_date' => $this->insert_date
+		);
 		
-		if($id == ''){
-			$this->Adminbmodel->insertData($adminData,$this->tb4);
+		$existing = ($id !== '') ? $this->db->where('id', $id)->get($this->tb4)->row() : null;
+		if (!$existing) {
+			$existing = $this->db->limit(1)->get($this->tb4)->row();
+		}
+
+		if (!$existing) {
+			$this->Adminbmodel->insertData($adminData, $this->tb4);
 			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('Bank Details Successfully Added.');
-		}else{
-			$where = array('id' => $id);
-			$this->Admincmodel->update_where($this->tb4,$adminData,$where);
-			$data['status'] = 'update';
+		} else {
+			$this->Admincmodel->update_where($this->tb4, $adminData, array('id' => $existing->id));
+			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('Bank Details Successfully Updated.');
 		}
 		echo json_encode($data);
@@ -125,90 +128,70 @@ class Adminsettingcontroller extends MY_AdminController {
 	
 	public function addAdminUpiDetail()
 	{
-		$select = 'phone';
-		$where=array('admin_type'=>1);
-		$result = $this->Adminamodel->get_data($this->tb2,$where);
-		foreach($result as $rs)
-		{
-			$mobile = $rs->phone;
+		header('Content-Type: application/json');
+		$id = trim((string)$this->input->post('account_id'));
+		$upi_id = trim((string)$this->input->post('upi_payment_id'));
+		$google_upi_payment_id = trim((string)$this->input->post('google_upi_payment_id'));
+		$phonepay_upi_payment_id = trim((string)$this->input->post('phonepay_upi_payment_id'));
+
+		$adminData = array(
+			'upi_payment_id' => $upi_id,
+			'phonepay_upi_payment_id' => $phonepay_upi_payment_id,
+			'google_upi_payment_id' => $google_upi_payment_id,
+			'insert_date' => $this->insert_date
+		);
+
+		$existing = ($id !== '') ? $this->db->where('id', $id)->get($this->tb4)->row() : null;
+		if (!$existing) {
+			$existing = $this->db->limit(1)->get($this->tb4)->row();
 		}
-		$otp=$this->getOtp();
-		$message=$otp.' use this OTP to verify your UPI-Id for updataion.Please do not share it to anyone';
-		$message=$otp;
-		$message=$this->replaceSpace($message);
-		$this->sendMessage($mobile,$message);
-		
-		$this->session->set_userdata('upi_otp', $otp);
-		$mobile=substr_replace($mobile, 'XXXXXX', 0, 6);
+
+		if (!$existing) {
+			$this->Adminbmodel->insertData($adminData, $this->tb4);
+		} else {
+			$this->Admincmodel->update_where($this->tb4, $adminData, array('id' => $existing->id));
+		}
+
+		$this->Adminbmodel->insertData(array(
+			'upi_id' => $upi_id,
+			'update_date' => $this->insert_date
+		), $this->tb47);
+
 		$data['status'] = 'success';
-		$data['mobile']=$mobile;
-		$data['msg'] = $this->volanlib->success('OTP Successfully sent to your registered mobile number enter OTP to verify it.');
+		$data['msg'] = $this->volanlib->success('UPI IDs Successfully Saved!');
 		echo json_encode($data);
 	}
 	
 	public function addAdminUpiUpdateOtpCheck()
 	{
-		$id = trim($this->input->post('account_id'));
-		$upi_id = trim($this->input->post('upi_id'));
-		$google_upi_payment_id = trim($this->input->post('up_google_upi_payment_id'));
-		$phonepay_upi_payment_id = trim($this->input->post('up_phonepay_upi_payment_id'));
-		$otp_code = trim($this->input->post('otp_code'));
-		
-		$code = $this->session->userdata('upi_otp');
-		
-		if($otp_code == $code){
-			
-			
-			$where = array('id' => $id);
-			$result = $this->Adminamodel->get_data($this->tb4,$where);
-			
-			$adminData = array(
-					'upi_payment_id' => $upi_id,
-					'phonepay_upi_payment_id' => $phonepay_upi_payment_id,
-					'google_upi_payment_id' => $google_upi_payment_id,
-				);
-			if(count($result)<1)
-			{
-				$this->Adminbmodel->insertData($adminData,$this->tb4);
-			}
-			else
-			{
-				$this->Admincmodel->update_where($this->tb4,$adminData,$where);
-			}
-			
-			$data = array(
-					'upi_id'=>$upi_id,
-					'update_date'=>$this->insert_date
-				);
-			$this->Adminbmodel->insertData($data,$this->tb47);
-			$data['status'] = 'success';
-			$data['msg'] = $this->volanlib->success('UPI Id Successfully Updated...');
-		}else {
-			$data['status'] = 'update';
-			$data['msg'] = $this->volanlib->error('You entered wrong OTP.Please check your phone and enter again..');
-		}
-		echo json_encode($data);
+		// Redirect to direct save (OTP removed)
+		$this->addAdminUpiDetail();
 	}
 	
 	public function addAppLink()
 	{
-		$id = trim($this->input->post('id'));
-		$app_link = trim($this->input->post('app_link'));
-		$content = trim($this->input->post('content'));
+		header('Content-Type: application/json');
+		$id = trim((string)$this->input->post('id'));
+		$app_link = trim((string)$this->input->post('app_link'));
+		$content = trim((string)$this->input->post('content'));
 		
 		$adminData = array(
 			'app_link' => $app_link,
 			'content' => $content
-			);
+		);
+
+		$existing = ($id !== '') ? $this->db->where('id', $id)->get($this->tb25)->row() : null;
+		if (!$existing) {
+			$existing = $this->db->limit(1)->get($this->tb25)->row();
+		}
 		
-		if($id == ''){
-			$this->Adminbmodel->insertData($adminData,$this->tb25);
+		if (!$existing) {
+			$this->Adminbmodel->insertData($adminData, $this->tb25);
 			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('App Link Successfully Added.');
-		}else{
-			$where = array('id' => $id);
-			$this->Admincmodel->update_where($this->tb25,$adminData,$where);
-			$data['status'] = 'update';
+		} else {
+			$this->Admincmodel->update_where($this->tb25, $adminData, array('id' => $existing->id));
+			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('App Link Successfully Updated.');
 		}
 		echo json_encode($data);
@@ -216,31 +199,23 @@ class Adminsettingcontroller extends MY_AdminController {
 	
 	public function addAdminFixValues()
 	{
-		$value_id = trim($this->input->post('value_id'));
-		$min_deposite = trim($this->input->post('min_deposite'));
-		$max_deposite = trim($this->input->post('max_deposite'));
-		$min_withdrawal = trim($this->input->post('min_withdrawal'));
-		$max_withdrawal = trim($this->input->post('max_withdrawal'));
-		$min_transfer = trim($this->input->post('min_transfer'));
-		$max_transfer = trim($this->input->post('max_transfer'));
-		$min_bid_amt = trim($this->input->post('min_bid_amt'));
-		$max_bid_amt = trim($this->input->post('max_bid_amt'));
-		$welcome_bonus = trim($this->input->post('welcome_bonus'));
+		header('Content-Type: application/json');
+		$value_id = trim((string)$this->input->post('value_id'));
+		$min_deposite = trim((string)$this->input->post('min_deposite'));
+		$max_deposite = trim((string)$this->input->post('max_deposite'));
+		$min_withdrawal = trim((string)$this->input->post('min_withdrawal'));
+		$max_withdrawal = trim((string)$this->input->post('max_withdrawal'));
+		$min_transfer = trim((string)$this->input->post('min_transfer'));
+		$max_transfer = trim((string)$this->input->post('max_transfer'));
+		$min_bid_amt = trim((string)$this->input->post('min_bid_amt'));
+		$max_bid_amt = trim((string)$this->input->post('max_bid_amt'));
+		$welcome_bonus = trim((string)$this->input->post('welcome_bonus'));
 		
-		$withdraw_open_time = trim($this->input->post('withdraw_open_time'));
-		$withdraw_close_time = trim($this->input->post('withdraw_close_time'));
-		$withdraw_open_time_evening = trim($this->input->post('withdraw_open_time_evening'));
-		$withdraw_close_time_evening = trim($this->input->post('withdraw_close_time_evening'));
-		$global_batting_status = trim($this->input->post('global_batting_status'));
-		
-		if(isset($global_batting_status) && $global_batting_status!='')
-		{
-			$global_batting_status=1;
-		}
-		else
-		{
-			$global_batting_status=0;
-		}
+		$withdraw_open_time = trim((string)$this->input->post('withdraw_open_time'));
+		$withdraw_close_time = trim((string)$this->input->post('withdraw_close_time'));
+		$withdraw_open_time_evening = trim((string)$this->input->post('withdraw_open_time_evening'));
+		$withdraw_close_time_evening = trim((string)$this->input->post('withdraw_close_time_evening'));
+		$global_batting_status = $this->input->post('global_batting_status') ? 1 : 0;
 		
 		$adminData = array(
 			'min_deposite' => $min_deposite,
@@ -257,17 +232,21 @@ class Adminsettingcontroller extends MY_AdminController {
 			'withdraw_open_time_evening' => $withdraw_open_time_evening,
 			'withdraw_close_time_evening' => $withdraw_close_time_evening,
 			'global_batting_status' => $global_batting_status,
-			'insert_date'=>$this->insert_date
-			);
+			'insert_date' => $this->insert_date
+		);
+
+		$existing = ($value_id !== '') ? $this->db->where('id', $value_id)->get($this->tb15)->row() : null;
+		if (!$existing) {
+			$existing = $this->db->limit(1)->get($this->tb15)->row();
+		}
 		
-		if($value_id == ''){
-			$this->Adminbmodel->insertData($adminData,$this->tb15);
+		if (!$existing) {
+			$this->Adminbmodel->insertData($adminData, $this->tb15);
 			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('Values Successfully Added.');
-		}else{
-			$where = array('id' => $value_id);
-			$this->Admincmodel->update_where($this->tb15,$adminData,$where);
-			$data['status'] = 'update';
+		} else {
+			$this->Admincmodel->update_where($this->tb15, $adminData, array('id' => $existing->id));
+			$data['status'] = 'success';
 			$data['msg'] = $this->volanlib->success('Values Successfully Updated.');
 		}
 		echo json_encode($data);
@@ -275,33 +254,29 @@ class Adminsettingcontroller extends MY_AdminController {
 	
 	public function addAppMaintainence()
 	{
-		$value_id = trim($this->input->post('value_id'));
-		$app_maintainence_msg = trim($this->input->post('app_maintainence_msg'));
-		$maintainence_msg_status = trim($this->input->post('maintainence_msg_status'));
-		
-		if(isset($maintainence_msg_status) && $maintainence_msg_status!='')
-		{
-			$maintainence_msg_status=1;
-		}
-		else
-		{
-			$maintainence_msg_status=0;
-		}
+		header('Content-Type: application/json');
+		$value_id = trim((string)$this->input->post('value_id'));
+		$app_maintainence_msg = trim((string)$this->input->post('app_maintainence_msg'));
+		$maintainence_msg_status = $this->input->post('maintainence_msg_status') ? 1 : 0;
 		
 		$adminData = array(
 			'app_maintainence_msg' => $app_maintainence_msg,
 			'maintainence_msg_status' => $maintainence_msg_status,
-			);
+		);
+
+		$existing = ($value_id !== '') ? $this->db->where('id', $value_id)->get($this->tb15)->row() : null;
+		if (!$existing) {
+			$existing = $this->db->limit(1)->get($this->tb15)->row();
+		}
 		
-		if($value_id == ''){
-			$this->Adminbmodel->insertData($adminData,$this->tb15);
+		if (!$existing) {
+			$this->Adminbmodel->insertData($adminData, $this->tb15);
 			$data['status'] = 'success';
-			$data['msg'] = $this->volanlib->success('App Maintainence Msg Successfully Added.');
-		}else{
-			$where = array('id' => $value_id);
-			$this->Admincmodel->update_where($this->tb15,$adminData,$where);
-			$data['status'] = 'update';
-			$data['msg'] = $this->volanlib->success('App Maintainence Msg Successfully Updated.');
+			$data['msg'] = $this->volanlib->success('App Maintenance Msg Successfully Added.');
+		} else {
+			$this->Admincmodel->update_where($this->tb15, $adminData, array('id' => $existing->id));
+			$data['status'] = 'success';
+			$data['msg'] = $this->volanlib->success('App Maintenance Msg Successfully Updated.');
 		}
 		echo json_encode($data);
 	}

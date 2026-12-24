@@ -6,14 +6,14 @@
 					<div class="card-body">
 						<h4 class="card-title">Add Bank Details</h4>
 						<form class="theme-form mega-form" id="adminsettingFrm" name="adminsettingFrm" method="post">
-							<input type="hidden" name="account_id" value="<?php if(isset($id)){ echo $id; }?>">
+							<input type="hidden" name="account_id" value="<?php if(isset($bank_id)){ echo $bank_id; }?>">
 							<div class="form-group">
 								<label class="col-form-label">Account Holder Name</label>
 								<input class="form-control" type="text" name="ac_name" id="ac_name" value="<?php if(isset($ac_holder_name)){ echo $ac_holder_name;}?>" placeholder="Enter Account Holder Name">
 							</div>
 							<div class="form-group">
 								<label class="col-form-label">Account Number</label>
-								<input class="form-control" type="Number" name="ac_number" id="ac_number" value="<?php if(isset($account_number)){ echo $account_number; }?>" placeholder="Enter Account Number">
+								<input class="form-control" type="text" name="ac_number" id="ac_number" value="<?php if(isset($account_number)){ echo $account_number; }?>" placeholder="Enter Account Number">
 							</div>
 							<div class="form-group">
 								<label class="col-form-label">IFSC Code</label>
@@ -34,7 +34,7 @@
 					<div class="card-body">
 						<h4 class="card-title">Add App Link</h4>
 						<form class="theme-form mega-form" id="appLinkFrm" name="appLinkFrm" method="post">
-							<input type="hidden" name="id" value="<?php if(isset($id)){ echo $id; }?>">
+							<input type="hidden" name="id" value="<?php if(isset($app_link_id)){ echo $app_link_id; }?>">
 							<div class="form-group">
 								<label class="col-form-label">App Link</label>
 								<input class="form-control" type="text" name="app_link" id="app_link" value="<?php if(isset($app_link)){ echo $app_link;}?>" placeholder="Enter APP Link">
@@ -58,7 +58,7 @@
 					<div class="card-body">
 						<h4 class="card-title">Add UPI ID</h4>
 						<form class="theme-form mega-form" id="adminUPIFrm" name="adminUPIFrm" method="post">
-							<input type="hidden" name="account_id" value="<?php if(isset($id)){ echo $id; }?>">
+							<input type="hidden" name="account_id" value="<?php if(isset($bank_id)){ echo $bank_id; }?>">
 							
 							
 							<div class="row">
@@ -224,40 +224,5 @@
 			</div>
 		</div>
 	</div>
-</div>
-
-
-<div class="modal fade" id="upiUpdateModal" tabindex="-1" role="dialog" aria-hidden="true" >
-  <div class="modal-dialog modal-frame modal-top modal-md">
-	<div class="modal-content">
-	<div class="modal-header">
-	<h5 class="modal-title">UPI Update</h5>
-	<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-	  <span aria-hidden="true">&times;</span>
-	</button>
-  </div>
-	  <div class="modal-body">
-		<form class="theme-form mega-form" id="UPIOTPConfirmFrm" name="UPIOTPConfirmFrm" method="post">
-			<input type="hidden" name="account_id" value="<?php if(isset($id)){ echo $id; }?>">
-			<input type="hidden" name="upi_id" id="upi_id" value="">
-			<input type="hidden" name="up_google_upi_payment_id" id="up_google_upi_payment_id" value="">
-			<input type="hidden" name="up_phonepay_upi_payment_id" id="up_phonepay_upi_payment_id" value="">
-			<div class="form-group">
-				<h6 id="otp_number">OTP Sent To :- <?php echo $mobile; ?></h6>
-			</div>
-			<div class="form-group">
-				<label class="col-form-label">OTP Code</label>
-				<input class="form-control" type="text" name="otp_code" id="otp_code"  value="" placeholder="Enter OTP">
-			</div>
-			<div class="form-group">
-				<button type="submit" class="btn btn-primary waves-light m-t-10" id="otpSubmitBtn" name="otpSubmitBtn">Submit</button>
-			</div>
-			<div class="form-group">
-				<div id="error_upi_otp"></div>
-			</div>
-		</form>
-	  </div>
-	</div>
-  </div>
 </div>
 

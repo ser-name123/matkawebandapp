@@ -1436,12 +1436,12 @@ jQuery(function ($) {
 		var google_upi_payment_id = $("#google_upi_payment_id").val();
 		var phonepay_upi_payment_id = $("#phonepay_upi_payment_id").val();
 
-		if (upi_payment_id == '') {
-			$("#error_upi").html(valid.error('Please enter UPI Id')).fadeIn('slow').delay(2500).fadeOut('slow');
+		if (upi_payment_id == '' && google_upi_payment_id == '' && phonepay_upi_payment_id == '') {
+			$("#error_upi").html(valid.error('Please enter at least one UPI Id')).fadeIn('slow').delay(2500).fadeOut('slow');
 		} else {
 			$("#upiSubmitBtn").attr("disabled", true);
 			var changeBtn = $("#upiSubmitBtn").html();
-			$("#upiSubmitBtn").html("Submitting..");
+			$("#upiSubmitBtn").html("Saving..");
 			$.ajax({
 				type: "POST",
 				url: base_url + "add-admin-upi-detail",
@@ -1450,19 +1450,7 @@ jQuery(function ($) {
 				contentType: false,
 				dataType: "json",
 				success: function (data) {
-					if (data.status == 'success') {
-						$("#error_upi_otp").html(data.msg);
-						$("#otp_number").html('OTP Sent To :- ' + data.mobile);
-						$("#error_upi_otp").fadeIn('slow').delay(5000).fadeOut('slow');
-						$("#upi_id").val(upi_payment_id);
-						$("#up_google_upi_payment_id").val(google_upi_payment_id);
-						$("#up_phonepay_upi_payment_id").val(phonepay_upi_payment_id);
-						$("#upiUpdateModal").modal('show');
-						/* window.setTimeout(function(){$('#upiUpdateModal').modal('show')}, 1500); */
-					} else {
-						$("#error_upi").html(data.msg);
-						$("#error_upi").fadeIn('slow').delay(5000).fadeOut('slow');
-					}
+					$("#error_upi").html(data.msg).fadeIn('slow').delay(5000).fadeOut('slow');
 					$("#upiSubmitBtn").attr("disabled", false);
 					$("#upiSubmitBtn").html(changeBtn);
 				},
