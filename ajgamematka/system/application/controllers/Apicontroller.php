@@ -633,7 +633,7 @@ class Apicontroller extends MY_ApiController
     'user_token'      => '383733e86b783df83b3bb238ea55415c',
     'amount'          => $request_amount,
     'order_id'        => (string) $request_number,
-    'redirect_url'    => 'https://ajgames.site/payment/return?order_id='.$request_number,
+    'redirect_url'    => base_url('payment/return?order_id=' . $request_number),
     'remark1'         => 'testremark',
     'remark2'         => 'testremark2',
 ];

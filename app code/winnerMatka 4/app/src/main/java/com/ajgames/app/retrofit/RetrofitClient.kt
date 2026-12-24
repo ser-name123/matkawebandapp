@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    private const val BASE_URL = "http://10.0.2.2/matkagames/ajgamematka/"
+    private const val BASE_URL = "https://krishnamatka.shop/"
     const val env_type = "Prod"
     var interCeptor = HttpLoggingInterceptor()
         .setLevel(HttpLoggingInterceptor.Level.BODY)
