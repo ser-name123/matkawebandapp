@@ -1,5 +1,11 @@
 <?php
 ob_start();
+register_shutdown_function(function () {
+	$e = error_get_last();
+	if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
+		error_log("FATAL: {$e['message']} in {$e['file']}:{$e['line']}");
+	}
+});
 /**
  * CodeIgniter
  *
