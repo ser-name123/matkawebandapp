@@ -89,11 +89,13 @@
             <?php if ($agent->can_add_fund) { ?>
             <li><a href="<?php echo base_url('agent/wallet'); ?>" class="<?php echo $section === 'wallet' ? 'active' : ''; ?>"><i class="bx bx-wallet"></i> Player Wallet</a></li>
             <?php } ?>
+            <li><a href="<?php echo base_url('agent/ledger'); ?>" class="<?php echo $section === 'ledger' ? 'active' : ''; ?>"><i class="bx bx-book-content"></i> Agent Passbook</a></li>
             <?php if ($agent->can_view_bids) { ?>
             <li><a href="<?php echo base_url('agent/bids'); ?>" class="<?php echo $section === 'bids' ? 'active' : ''; ?>"><i class="bx bx-list-ul"></i> Bid History</a></li>
             <li><a href="<?php echo base_url('agent/reports'); ?>" class="<?php echo $section === 'reports' ? 'active' : ''; ?>"><i class="bx bx-bar-chart-alt-2"></i> Commission Report</a></li>
             <?php } ?>
             <?php if ($agent->can_view_results) { ?>
+            <li><a href="<?php echo base_url('agent/markets'); ?>" class="<?php echo $section === 'markets' ? 'active' : ''; ?>"><i class="bx bx-time-five"></i> Live Markets</a></li>
             <li><a href="<?php echo base_url('agent/results'); ?>" class="<?php echo $section === 'results' ? 'active' : ''; ?>"><i class="bx bx-trophy"></i> Market Results</a></li>
             <?php } ?>
             <li><a href="<?php echo base_url('agent/profile'); ?>" class="<?php echo $section === 'profile' ? 'active' : ''; ?>"><i class="bx bx-shield-quarter"></i> Profile &amp; Password</a></li>
@@ -173,7 +175,17 @@
                                 <?php if ($agent->can_view_bids) { ?>
                                     <a href="<?php echo base_url('agent/reports'); ?>" class="btn btn-info btn-block text-left"><i class="bx bx-bar-chart-alt-2 mr-2"></i>Commission &amp; Business Report</a>
                                 <?php } ?>
+                                <a href="<?php echo base_url('agent/ledger'); ?>" class="btn btn-warning btn-block text-left"><i class="bx bx-book-content mr-2"></i>My Wallet Passbook</a>
                                 <a href="<?php echo base_url('agent/profile'); ?>" class="btn btn-outline-dark btn-block text-left"><i class="bx bx-key mr-2"></i>Reset My Password</a>
+                            </div>
+                            <hr>
+                            <?php $ref = $agent->referral_code ?: ('KRS' . (1000 + $agent->agent_id)); ?>
+                            <div class="p-3 rounded" style="background:#F0F5FA; border:1px dashed #0D9488;">
+                                <small class="text-muted d-block">Your Agent Referral Code</small>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <strong style="font-size:18px; color:#0F2942;" id="refCodeVal"><?php echo htmlspecialchars($ref); ?></strong>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="copyRefCode()">Copy</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -524,6 +536,58 @@
                     </div>
                 </div>
 
+            <?php } elseif ($section === 'ledger') { ?>
+                <div class="card p-4">
+                    <h5 class="font-weight-bold mb-3">Agent Wallet Passbook / Ledger</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Before</th><th>After</th><th>Note</th></tr></thead>
+                            <tbody>
+                                <?php if (!empty($ledger)) { foreach ($ledger as $l) { ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($l->insert_date); ?></td>
+                                    <td><span class="badge badge-info"><?php echo htmlspecialchars($l->tx_type); ?></span></td>
+                                    <td><strong>₹ <?php echo number_format((float)$l->amount, 2); ?></strong></td>
+                                    <td>₹ <?php echo number_format((float)$l->before_balance, 2); ?></td>
+                                    <td><strong>₹ <?php echo number_format((float)$l->after_balance, 2); ?></strong></td>
+                                    <td><?php echo htmlspecialchars($l->note); ?></td>
+                                </tr>
+                                <?php } } else { ?>
+                                <tr><td colspan="6" class="text-center text-muted">No ledger entries yet.</td></tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            <?php } elseif ($section === 'markets') { ?>
+                <div class="card p-4">
+                    <h5 class="font-weight-bold mb-3">Today's Live Matka Markets &amp; Timings</h5>
+                    <div class="row">
+                        <?php foreach ($markets as $mk) { ?>
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100" style="border-top:3px solid #D4AF37;">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="font-weight-bold mb-0" style="color:#0F2942;"><?php echo htmlspecialchars($mk->game_name); ?></h6>
+                                        <span class="badge badge-success">Active</span>
+                                    </div>
+                                    <div class="small text-muted mb-2">
+                                        Open: <strong><?php echo htmlspecialchars($mk->open_time ?: 'N/A'); ?></strong> &nbsp;|&nbsp;
+                                        Close: <strong><?php echo htmlspecialchars($mk->close_time ?: 'N/A'); ?></strong>
+                                    </div>
+                                    <div class="p-2 rounded text-center" style="background:#F0F5FA;">
+                                        <strong style="font-size:18px; color:#0D9488;">
+                                            <?php echo htmlspecialchars(($mk->open_number ?: '***') . ' - ' . ($mk->close_number ?: '***')); ?>
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php } ?>
+                    </div>
+                </div>
+
             <?php } elseif ($section === 'results') { ?>
                 <div class="card p-4">
                     <h5 class="font-weight-bold mb-3">Latest Market Results</h5>
@@ -674,6 +738,14 @@ function togglePlayer(id) {
     $.post('<?php echo base_url("agent/toggle-user"); ?>', { user_id: id }, function (res) {
         if (res.status === 'success') location.reload();
     }, 'json');
+}
+
+function copyRefCode() {
+    var code = document.getElementById('refCodeVal').innerText;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(code);
+        alert('Referral code copied: ' + code);
+    }
 }
 
 function togglePlayerBetting(id) {

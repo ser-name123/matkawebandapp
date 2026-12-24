@@ -1,53 +1,54 @@
 <div class="page-content">
     <div class="container-fluid">
         <div class="row mb-3 align-items-center">
-            <div class="col-md-6">
+            <div class="col-md-5">
                 <h4 class="mb-0">Agent Management</h4>
-                <small class="text-muted">Create &amp; manage Agents and control their Agent Panel permissions.</small>
+                <small class="text-muted">Manage Matka Agents, Commission Settlements, Wallets &amp; Permissions.</small>
             </div>
-            <div class="col-md-6 text-md-right mt-2 mt-md-0">
-                <a href="<?php echo base_url('agent'); ?>" target="_blank" class="btn btn-outline-primary mr-2">
-                    <i class="bx bx-link-external"></i> Open Agent Panel Login
+            <div class="col-md-7 text-md-right mt-2 mt-md-0">
+                <a href="<?php echo base_url() . admin . '/agent-export-csv'; ?>" class="btn btn-success mr-1 mb-1">
+                    <i class="bx bx-download"></i> Export CSV
                 </a>
-                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#createAgentModal">
+                <a href="<?php echo base_url('agent'); ?>" target="_blank" class="btn btn-outline-primary mr-1 mb-1">
+                    <i class="bx bx-link-external"></i> Agent Panel Login
+                </a>
+                <button type="button" class="btn btn-primary mb-1" data-toggle="modal" data-target="#createAgentModal">
                     <i class="bx bx-user-plus"></i> + Create New Agent
                 </button>
             </div>
         </div>
 
-        <!-- Summary Stats -->
+        <!-- Summary KPI Cards -->
         <div class="row">
-            <div class="col-md-3">
-                <div class="card">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Total Agents</p>
-                        <h3 class="mb-0"><?php echo (int)$total_agents; ?></h3>
-                    </div>
-                </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card"><div class="card-body">
+                    <p class="text-muted mb-1 small">Total Agents</p>
+                    <h4 class="mb-0"><?php echo (int)$total_agents; ?> <small class="text-success">(<?php echo (int)$active_agents; ?> active)</small></h4>
+                </div></div>
             </div>
-            <div class="col-md-3">
-                <div class="card">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Active Agents</p>
-                        <h3 class="mb-0 text-success"><?php echo (int)$active_agents; ?></h3>
-                    </div>
-                </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card"><div class="card-body">
+                    <p class="text-muted mb-1 small">Agent Players</p>
+                    <h4 class="mb-0"><?php echo (int)$total_agent_players; ?></h4>
+                </div></div>
             </div>
-            <div class="col-md-3">
-                <div class="card">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Total Agent Wallet</p>
-                        <h3 class="mb-0">₹ <?php echo number_format((float)$total_wallet, 2); ?></h3>
-                    </div>
-                </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <p class="text-muted mb-1 small">Total Agent Wallets</p>
+                    <h4 class="mb-0">₹ <?php echo number_format((float)$total_wallet, 2); ?></h4>
+                </div></div>
             </div>
-            <div class="col-md-3">
-                <div class="card">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Total Agent Players</p>
-                        <h3 class="mb-0"><?php echo (int)$total_agent_players; ?></h3>
-                    </div>
-                </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <p class="text-muted mb-1 small">Total Agent Bid Volume</p>
+                    <h4 class="mb-0 text-primary">₹ <?php echo number_format((float)$total_bid_volume, 2); ?></h4>
+                </div></div>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <div class="card"><div class="card-body">
+                    <p class="text-muted mb-1 small">Est. Commission</p>
+                    <h4 class="mb-0 text-success">₹ <?php echo number_format((float)$total_comm, 2); ?></h4>
+                </div></div>
             </div>
         </div>
 
@@ -56,21 +57,28 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="card-title mb-0">Agents List</h5>
-                            <span class="badge badge-info p-2">Agent Login URL: <?php echo base_url('agent'); ?></span>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:10px;">
+                            <h5 class="card-title mb-0">Agents Directory</h5>
+                            <div class="d-flex align-items-center" style="gap:8px;">
+                                <input type="text" id="agentSearch" class="form-control form-control-sm" style="width:220px;" placeholder="Search name, username, code...">
+                                <select id="agentStatusFilter" class="form-control form-control-sm" style="width:130px;">
+                                    <option value="">All Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-bordered table-striped" id="agentsTable">
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>Agent Name</th>
-                                        <th>Username</th>
-                                        <th>Phone</th>
-                                        <th>Commission</th>
+                                        <th>Agent / Ref Code</th>
+                                        <th>Username &amp; Phone</th>
+                                        <th>Comm %</th>
                                         <th>Wallet</th>
                                         <th>Players</th>
+                                        <th>Bid Volume / Comm.</th>
                                         <th>Permissions</th>
                                         <th>Status</th>
                                         <th>Actions</th>
@@ -78,14 +86,23 @@
                                 </thead>
                                 <tbody>
                                     <?php if (!empty($agents)) { $i = 1; foreach ($agents as $ag) { ?>
-                                    <tr>
+                                    <tr data-status="<?php echo $ag->status ? 'Active' : 'Inactive'; ?>">
                                         <td><?php echo $i++; ?></td>
-                                        <td><strong><?php echo htmlspecialchars($ag->full_name); ?></strong></td>
-                                        <td><code><?php echo htmlspecialchars($ag->username); ?></code></td>
-                                        <td><?php echo htmlspecialchars($ag->phone ?: 'N/A'); ?></td>
-                                        <td><?php echo number_format((float)$ag->commission_percent, 2); ?>%</td>
+                                        <td>
+                                            <strong><?php echo htmlspecialchars($ag->full_name); ?></strong><br>
+                                            <span class="badge badge-warning"><?php echo htmlspecialchars($ag->referral_code ?: ('KRS' . (1000 + $ag->agent_id))); ?></span>
+                                        </td>
+                                        <td>
+                                            <code><?php echo htmlspecialchars($ag->username); ?></code><br>
+                                            <small class="text-muted"><?php echo htmlspecialchars($ag->phone ?: 'N/A'); ?></small>
+                                        </td>
+                                        <td><strong><?php echo number_format((float)$ag->commission_percent, 1); ?>%</strong></td>
                                         <td><strong>₹ <?php echo number_format((float)$ag->wallet_balance, 2); ?></strong></td>
-                                        <td><?php echo (int)$ag->player_count; ?></td>
+                                        <td><span class="badge badge-primary p-1"><?php echo (int)$ag->player_count; ?></span></td>
+                                        <td>
+                                            <div>₹ <?php echo number_format((float)$ag->bid_volume, 0); ?></div>
+                                            <small class="text-success font-weight-bold">Comm: ₹ <?php echo number_format((float)$ag->est_commission, 2); ?></small>
+                                        </td>
                                         <td>
                                             <?php if ($ag->can_manage_users) echo '<span class="badge badge-primary mr-1">Users</span>'; ?>
                                             <?php if ($ag->can_add_fund) echo '<span class="badge badge-success mr-1">Wallet</span>'; ?>
@@ -99,6 +116,7 @@
                                             </button>
                                         </td>
                                         <td>
+                                            <a href="<?php echo base_url() . admin . '/agent-detail/' . (int)$ag->agent_id; ?>" class="btn btn-sm btn-dark mb-1">Details</a>
                                             <button class="btn btn-sm btn-info mb-1"
                                                 onclick="openWalletModal(<?php echo (int)$ag->agent_id; ?>, '<?php echo htmlspecialchars($ag->full_name, ENT_QUOTES); ?>', <?php echo (float)$ag->wallet_balance; ?>)">
                                                 Wallet
@@ -133,7 +151,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Create New Agent</h5>
+                <h5 class="modal-title">Create New Matka Agent</h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <form id="createAgentForm">
@@ -149,24 +167,28 @@
                             <input type="text" name="username" class="form-control" required placeholder="e.g. agent1">
                         </div>
                         <div class="col-md-6 form-group">
-                            <label>Phone Number</label>
-                            <input type="text" name="phone" class="form-control" placeholder="e.g. 9876543210">
+                            <label>Phone Number *</label>
+                            <input type="text" name="phone" class="form-control" required placeholder="10-digit phone (used for password reset)">
                         </div>
                         <div class="col-md-6 form-group">
                             <label>Email</label>
-                            <input type="email" name="email" class="form-control" placeholder="agent@example.com">
+                            <input type="email" name="email" class="form-control" placeholder="agent@krishnamatka.shop">
                         </div>
-                        <div class="col-md-4 form-group">
+                        <div class="col-md-3 form-group">
                             <label>Password *</label>
                             <input type="text" name="password" class="form-control" required placeholder="e.g. agent@123">
                         </div>
-                        <div class="col-md-4 form-group">
+                        <div class="col-md-3 form-group">
                             <label>Commission (%)</label>
                             <input type="number" step="0.5" min="0" max="100" name="commission_percent" class="form-control" value="5">
                         </div>
-                        <div class="col-md-4 form-group">
-                            <label>Initial Wallet Points (₹)</label>
+                        <div class="col-md-3 form-group">
+                            <label>Opening Wallet (₹)</label>
                             <input type="number" step="1" min="0" name="wallet_balance" class="form-control" value="10000">
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label>Credit Limit (₹)</label>
+                            <input type="number" step="1" min="0" name="credit_limit" class="form-control" value="50000">
                         </div>
                     </div>
                     <hr>
@@ -187,13 +209,13 @@
                         <div class="col-md-3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="c_bids" name="can_view_bids" value="1" checked>
-                                <label class="custom-control-label" for="c_bids">View Bid History</label>
+                                <label class="custom-control-label" for="c_bids">Bids &amp; Reports</label>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="c_res" name="can_view_results" value="1" checked>
-                                <label class="custom-control-label" for="c_res">View Results</label>
+                                <label class="custom-control-label" for="c_res">Markets &amp; Results</label>
                             </div>
                         </div>
                     </div>
@@ -212,7 +234,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Edit Agent &amp; Permissions</h5>
+                <h5 class="modal-title">Edit Agent, Reset Password &amp; Permissions</h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <form id="editAgentForm">
@@ -237,8 +259,12 @@
                             <input type="number" step="0.5" min="0" max="100" name="commission_percent" id="e_commission" class="form-control">
                         </div>
                         <div class="col-md-4 form-group">
-                            <label>New Password (optional)</label>
-                            <input type="text" name="password" id="e_password" class="form-control" placeholder="Leave blank to keep same">
+                            <label>Credit Limit (₹)</label>
+                            <input type="number" step="1" min="0" name="credit_limit" id="e_credit_limit" class="form-control">
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <label>Reset Agent Password (leave blank to keep current password)</label>
+                            <input type="text" name="password" id="e_password" class="form-control" placeholder="Type new password to reset">
                         </div>
                     </div>
                     <hr>
@@ -259,13 +285,13 @@
                         <div class="col-md-3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="e_bids" name="can_view_bids" value="1">
-                                <label class="custom-control-label" for="e_bids">View Bid History</label>
+                                <label class="custom-control-label" for="e_bids">Bids &amp; Reports</label>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="e_res" name="can_view_results" value="1">
-                                <label class="custom-control-label" for="e_res">View Results</label>
+                                <label class="custom-control-label" for="e_res">Markets &amp; Results</label>
                             </div>
                         </div>
                     </div>
@@ -303,6 +329,10 @@
                         <label>Amount (₹)</label>
                         <input type="number" step="1" min="1" name="amount" class="form-control" required placeholder="Enter points">
                     </div>
+                    <div class="form-group">
+                        <label>Note / Remark</label>
+                        <input type="text" name="note" class="form-control" placeholder="e.g. Weekly top-up / Settlement">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -315,6 +345,18 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    function filterAgents() {
+        var q = ($('#agentSearch').val() || '').toLowerCase();
+        var st = $('#agentStatusFilter').val();
+        $('#agentsTable tbody tr').each(function () {
+            var textOk = $(this).text().toLowerCase().indexOf(q) > -1;
+            var statusOk = !st || $(this).attr('data-status') === st;
+            $(this).toggle(textOk && statusOk);
+        });
+    }
+    $('#agentSearch').on('keyup', filterAgents);
+    $('#agentStatusFilter').on('change', filterAgents);
+
     $('#createAgentForm').on('submit', function (e) {
         e.preventDefault();
         $.post('<?php echo base_url() . admin . "/agent-create"; ?>', $(this).serialize(), function (res) {
@@ -358,6 +400,7 @@ function openEditModal(ag) {
     $('#e_phone').val(ag.phone);
     $('#e_email').val(ag.email);
     $('#e_commission').val(ag.commission_percent);
+    $('#e_credit_limit').val(ag.credit_limit || 50000);
     $('#e_password').val('');
     $('#e_users').prop('checked', parseInt(ag.can_manage_users) === 1);
     $('#e_fund').prop('checked', parseInt(ag.can_add_fund) === 1);
@@ -380,7 +423,7 @@ function toggleAgentStatus(id) {
 }
 
 function deleteAgent(id) {
-    if (!confirm('Are you sure you want to delete this agent?')) return;
+    if (!confirm('Are you sure you want to delete this agent? Assigned players will be unassigned.')) return;
     $.post('<?php echo base_url() . admin . "/agent-delete"; ?>', { agent_id: id }, function (res) {
         if (res.status === 'success') location.reload();
     }, 'json');

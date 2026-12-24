@@ -593,11 +593,15 @@ $route['11getadminpass11'] = "admin/Logincontroller/getadminpass";
 
 // Admin Agent Management Routes
 $route[admin . '/agent-management'] = "admin/Agentcontroller/index";
+$route[admin . '/agent-detail/(:num)'] = "admin/Agentcontroller/detail/$1";
 $route[admin . '/agent-create'] = "admin/Agentcontroller/createAgent";
 $route[admin . '/agent-update'] = "admin/Agentcontroller/updateAgent";
 $route[admin . '/agent-update-wallet'] = "admin/Agentcontroller/updateAgentWallet";
+$route[admin . '/agent-settle-commission'] = "admin/Agentcontroller/settleCommission";
+$route[admin . '/agent-assign-player'] = "admin/Agentcontroller/assignPlayer";
 $route[admin . '/agent-toggle-status'] = "admin/Agentcontroller/toggleStatus";
 $route[admin . '/agent-delete'] = "admin/Agentcontroller/deleteAgent";
+$route[admin . '/agent-export-csv'] = "admin/Agentcontroller/exportCsv";
 
 // Dedicated Agent Panel Routes
 $route['agent'] = "Agentpanel/login";
@@ -611,6 +615,8 @@ $route['agent/toggle-user-betting'] = "Agentpanel/toggleUserBetting";
 $route['agent/reset-player-password'] = "Agentpanel/resetPlayerPassword";
 $route['agent/wallet'] = "Agentpanel/wallet";
 $route['agent/transfer-points'] = "Agentpanel/transferPoints";
+$route['agent/ledger'] = "Agentpanel/ledger";
+$route['agent/markets'] = "Agentpanel/markets";
 $route['agent/bids'] = "Agentpanel/bids";
 $route['agent/export-bids-csv'] = "Agentpanel/exportBidsCsv";
 $route['agent/reports'] = "Agentpanel/reports";

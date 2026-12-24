@@ -428,8 +428,53 @@ class Agentpanel extends CI_Controller
             'tx_request_number' => 'AG' . time(),
             'insert_date'       => date('Y-m-d H:i:s'),
         ]);
+        $this->db->insert('tb_agent_ledger', [
+            'agent_id'       => (int)$this->current_agent->agent_id,
+            'tx_type'        => ($type === 'credit') ? 'PLAYER_CREDIT' : 'PLAYER_DEBIT',
+            'amount'         => $amount,
+            'before_balance' => $agent_bal,
+            'after_balance'  => $new_agent_bal,
+            'note'           => (($type === 'credit') ? 'Sent to ' : 'Deducted from ') . $player->user_name . ' (' . $player->mobile . ')',
+            'created_by'     => $this->current_agent->username,
+            'insert_date'    => date('Y-m-d H:i:s'),
+        ]);
 
         echo json_encode(['status' => 'success', 'msg' => 'Wallet updated successfully!']);
+    }
+
+    public function ledger()
+    {
+        $aid = (int)$this->current_agent->agent_id;
+        $ledger = $this->db->where('agent_id', $aid)->order_by('ledger_id', 'DESC')->limit(150)->get('tb_agent_ledger')->result();
+        $this->render('ledger', [
+            'page_title' => 'Agent Wallet Passbook / Ledger',
+            'ledger'     => $ledger,
+        ]);
+    }
+
+    public function markets()
+    {
+        if (!$this->current_agent->can_view_results) {
+            redirect(base_url('agent/dashboard'));
+            return;
+        }
+        $today = date('Y-m-d');
+        $day   = date('l');
+        $markets = $this->db->query(
+            "SELECT g.game_id, g.game_name, w.open_time, w.close_time, g.status,
+                    r.open_number, r.close_number
+             FROM tb_games g
+             LEFT JOIN tb_weekday_games w ON w.game_id = g.game_id AND w.name = ?
+             LEFT JOIN tb_game_result_history r ON r.game_id = g.game_id AND r.result_date = ?
+             WHERE g.status = '1'
+             ORDER BY g.game_id ASC",
+            [$day, $today]
+        )->result();
+
+        $this->render('markets', [
+            'page_title' => 'Live Matka Markets & Timings (' . date('d M Y') . ')',
+            'markets'    => $markets,
+        ]);
     }
 
     public function bids()
