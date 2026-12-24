@@ -153,8 +153,11 @@ document.getElementById('manualUtrForm').addEventListener('submit', function(e) 
     .then(function(r) { return r.json(); })
     .then(function(res) {
         if (res.status) {
-            msgBox.innerHTML = '<div class="alert alert-success">' + res.msg + '</div>';
-            btn.innerText = 'Submitted ✓';
+            msgBox.innerHTML = '<div class="alert alert-success">' + res.msg + '<br><small>Redirecting back to wallet...</small></div>';
+            btn.innerText = 'Submitted ✓ Redirecting...';
+            setTimeout(function() {
+                window.location.href = 'winnermatka://payment-success';
+            }, 1300);
         } else {
             msgBox.innerHTML = '<div class="alert alert-error">' + res.msg + '</div>';
             btn.disabled = false;

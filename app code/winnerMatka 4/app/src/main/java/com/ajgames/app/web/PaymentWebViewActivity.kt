@@ -2,7 +2,9 @@ package com.ajgames.app.web
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.Window
@@ -18,6 +20,7 @@ class PaymentWebViewActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "PaymentWebView"
+        private const val FILE_CHOOSER_REQUEST_CODE = 2001
         const val RETURN_URL_IDENTIFIER = "payment/return"
         const val RETURN_URL_IDENTIFIER_ALT = "payment/success"
     }
@@ -27,6 +30,7 @@ class PaymentWebViewActivity : AppCompatActivity() {
     private lateinit var topBarTitle: TextView
 
     private var url: String = ""
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,10 +50,38 @@ class PaymentWebViewActivity : AppCompatActivity() {
         myWebView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            allowFileAccess = true
+            allowContentAccess = true
             loadsImagesAutomatically = true
             useWideViewPort = true
             loadWithOverviewMode = true
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+
+        myWebView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                this@PaymentWebViewActivity.filePathCallback?.onReceiveValue(null)
+                this@PaymentWebViewActivity.filePathCallback = filePathCallback
+
+                return try {
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                    }
+                    startActivityForResult(
+                        Intent.createChooser(intent, "Select Payment Screenshot"),
+                        FILE_CHOOSER_REQUEST_CODE
+                    )
+                    true
+                } catch (e: Exception) {
+                    this@PaymentWebViewActivity.filePathCallback = null
+                    false
+                }
+            }
         }
 
         myWebView.webViewClient = object : WebViewClient() {
@@ -75,6 +107,13 @@ class PaymentWebViewActivity : AppCompatActivity() {
 
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString()
+                if (url != null && url.startsWith("winnermatka://payment-success")) {
+                    val resultIntent = Intent()
+                    resultIntent.putExtra("payment_status", "success")
+                    setResult(Activity.RESULT_OK, resultIntent)
+                    finish()
+                    return true
+                }
                 if (url != null && (url.contains(RETURN_URL_IDENTIFIER) || url.contains(RETURN_URL_IDENTIFIER_ALT))) {
                     // Allow it to load so we can parse the content in onPageFinished
                     return false
@@ -124,6 +163,20 @@ class PaymentWebViewActivity : AppCompatActivity() {
         backBut.setOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            val result: Array<Uri>? = if (resultCode == Activity.RESULT_OK && data != null) {
+                val dataUri = data.data
+                if (dataUri != null) arrayOf(dataUri) else null
+            } else null
+            filePathCallback?.onReceiveValue(result)
+            filePathCallback = null
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun extractJsonResponse() {
