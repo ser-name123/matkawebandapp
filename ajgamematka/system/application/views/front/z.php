@@ -1,13 +1,21 @@
 <?php
-/* Database config */
-$servername = "localhost";
-$username = "root";
-$password = "";
-$db = "u428789313_ajgames";
+/* Database config (supports Render/Aiven env vars + local XAMPP fallback) */
+$servername = getenv('DB_HOST') ?: "localhost";
+$db_port    = (int)(getenv('DB_PORT') ?: 3306);
+$username   = getenv('DB_USER') ?: "root";
+$password   = getenv('DB_PASS') !== false ? getenv('DB_PASS') : "";
+$db         = getenv('DB_NAME') ?: "u428789313_ajgames";
 
 date_default_timezone_set("Asia/Calcutta");
 
-$conn = mysqli_connect($servername, $username, $password, $db);
+$conn = mysqli_init();
+if (getenv('DB_SSL') === 'true') {
+    mysqli_options($conn, MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, false);
+    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
+    mysqli_real_connect($conn, $servername, $username, $password, $db, $db_port, NULL, MYSQLI_CLIENT_SSL);
+} else {
+    mysqli_real_connect($conn, $servername, $username, $password, $db, $db_port);
+}
 
 
 $cur_date = date("Y-m-d");
