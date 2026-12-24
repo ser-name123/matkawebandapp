@@ -728,18 +728,17 @@ class FundAdd : AppCompatActivity() {
                             while (i < gamerateArrayObject.size()) {
                                 gameObject = gamerateArrayObject[i] as JsonObject
                                 i++
-                                val amount = gameObject.get("amount").toString().replace("\"", "")
-                                val txn_id = gameObject.get("txn_id").toString().replace("\"", "")
-                                val payment_method =
-                                    gameObject.get("payment_method").toString().replace("\"", "")
-                                val insert_date =
-                                    gameObject.get("insert_date").toString().replace("\"", "")
-                                val fund_status =
-                                    gameObject.get("fund_status").toString().replace("\"", "")
-                                val deposit_type =
-                                    gameObject.get("deposit_type").toString().replace("\"", "")
-                                val reject_remark =
-                                    gameObject.get("reject_remark").toString().replace("\"", "")
+                                val safeStr: (String) -> String = { key ->
+                                    val el = gameObject.get(key)
+                                    if (el == null || el.isJsonNull) "" else el.asString
+                                }
+                                val amount = safeStr("amount")
+                                val txn_id = safeStr("txn_id")
+                                val payment_method = safeStr("payment_method")
+                                val insert_date = safeStr("insert_date")
+                                val fund_status = safeStr("fund_status")
+                                val deposit_type = safeStr("deposit_type")
+                                val reject_remark = safeStr("reject_remark")
 
                                 adapterarrylist.add(
                                     AddFundHistoryDataholder(

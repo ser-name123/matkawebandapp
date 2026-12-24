@@ -4794,15 +4794,17 @@ class Apicontroller extends MY_ApiController
 				->result();
 			$manual_list = [];
 			foreach ($manual_rows as $mr) {
-				$st = 'Pending';
-				if ((int)$mr->request_status === 2) $st = 'Approved';
-				elseif ((int)$mr->request_status === 1) $st = 'Rejected';
+				$st = '0'; // Pending
+				if ((int)$mr->request_status === 2) $st = '1'; // Approved
+				elseif ((int)$mr->request_status === 1) $st = '2'; // Rejected
 				$manual_list[] = [
 					'amount'         => (string)$mr->request_amount,
-					'txn_id'         => !empty($mr->client_txn_id) ? $mr->client_txn_id : $mr->request_number,
+					'txn_id'         => !empty($mr->client_txn_id) ? ('UTR: ' . $mr->client_txn_id) : $mr->request_number,
 					'payment_method' => 'QR / UPI',
 					'insert_date'    => date('d M Y h:i A', strtotime($mr->insert_date)),
 					'fund_status'    => $st,
+					'deposit_type'   => '0',
+					'reject_remark'  => ($st === '2') ? 'Rejected by Admin' : '',
 				];
 			}
 			$result = array_merge($manual_list, is_array($auto_res) ? $auto_res : []);

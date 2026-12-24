@@ -55,17 +55,17 @@ class AddFundHistoryAdapter(
                 holder.paymetstatus.text = "Approved"
             }
 
-        } else if (currentItem.fund_status == "0") {
+        } else if (currentItem.fund_status == "0" || currentItem.fund_status.equals("Pending", ignoreCase = true)) {
             holder.remark.visibility = View.GONE
 
             if (currentItem.deposit_type == "1") {
                 holder.paymetstatus.text = "Auto-Approved"
             } else {
-                holder.paymetstatus.setTextColor(Color.BLUE)
+                holder.paymetstatus.setTextColor(Color.parseColor("#D97706"))
                 holder.paymetstatus.text = "Pending"
             }
 
-        } else if (currentItem.fund_status == "2") {
+        } else if (currentItem.fund_status == "2" || currentItem.fund_status.equals("Rejected", ignoreCase = true)) {
             holder.paymetstatus.setTextColor(Color.RED)
             holder.paymetstatus.text = "Rejected"
             holder.remark.text = currentItem.reject_remark
