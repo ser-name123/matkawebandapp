@@ -110,26 +110,26 @@ class Webhook extends CI_Controller {
         if (!$result_entry) {
             // ✅ Existing entry → OPEN data process
             $id = $result_entry->id ?? '';
-            $response1 = $this->sendCurlRequest('https://matka.divanex.in/save-open-data', [
+            $response1 = $this->sendCurlRequest('https://krishnamatka.shop/save-open-data', [
                 'open_number' => $open_number,
                 'game_id' => $game_id,
                 'result_dec_date' => $result_dec_date,
                 'id' => $id
             ]);
-            $response2 = $this->sendCurlRequest('https://matka.divanex.in/decleare-open-data', [
+            $response2 = $this->sendCurlRequest('https://krishnamatka.shop/decleare-open-data', [
                 'game_id' => $game_id,
                 'result_dec_date' => $result_dec_date
             ]);
             $action = 'open';
         } else {
             // 🚀 No entry → CLOSE data process
-            $response1 = $this->sendCurlRequest('https://matka.divanex.in/save-close-data', [
+            $response1 = $this->sendCurlRequest('https://krishnamatka.shop/save-close-data', [
                 'close_number' => $close_number,
                 'game_id' => $game_id,
                 'id' => '',
                 'result_dec_date' => $result_dec_date
             ]);
-            $response2 = $this->sendCurlRequest('https://matka.divanex.in/decleare-close-data', [
+            $response2 = $this->sendCurlRequest('https://krishnamatka.shop/decleare-close-data', [
                 'game_id' => $game_id,
                 'result_dec_date' => $result_dec_date
             ]);
