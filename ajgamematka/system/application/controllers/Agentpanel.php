@@ -50,7 +50,14 @@ class Agentpanel extends CI_Controller
             return;
         }
 
-        $agent = $this->db->where('username', $username)->get('tb_agents')->row();
+        $agent = $this->db
+            ->group_start()
+                ->where('username', $username)
+                ->or_where('email', $username)
+                ->or_where('phone', $username)
+            ->group_end()
+            ->get('tb_agents')
+            ->row();
         if (!$agent) {
             echo json_encode(['status' => 'error', 'msg' => 'Invalid agent credentials.']);
             return;

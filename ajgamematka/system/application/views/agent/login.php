@@ -73,8 +73,8 @@
             <div id="agentLoginMsg"></div>
             <form id="agentLoginForm">
                 <div class="form-group">
-                    <label class="font-weight-bold">Agent Username</label>
-                    <input type="text" name="username" class="form-control" required placeholder="Enter agent username">
+                    <label class="font-weight-bold">Username / Email / Phone</label>
+                    <input type="text" name="username" class="form-control" required placeholder="Enter username, email or phone">
                 </div>
                 <div class="form-group">
                     <label class="font-weight-bold">Password</label>
