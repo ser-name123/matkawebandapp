@@ -103,7 +103,7 @@ class Adminsettingcontroller extends MY_AdminController {
 		
 		$existing = ($id !== '') ? $this->db->where('id', $id)->get($this->tb4)->row() : null;
 		if (!$existing) {
-			$existing = $this->db->limit(1)->get($this->tb4)->row();
+			$existing = $this->db->order_by('id', 'ASC')->limit(1)->get($this->tb4)->row();
 		}
 
 		if (!$existing) {
@@ -135,7 +135,7 @@ class Adminsettingcontroller extends MY_AdminController {
 
 		$existing = ($id !== '') ? $this->db->where('id', $id)->get($this->tb4)->row() : null;
 		if (!$existing) {
-			$existing = $this->db->limit(1)->get($this->tb4)->row();
+			$existing = $this->db->order_by('id', 'ASC')->limit(1)->get($this->tb4)->row();
 		}
 
 		if (!$existing) {
