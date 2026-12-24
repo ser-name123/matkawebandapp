@@ -144,7 +144,7 @@ class FundAdd : AppCompatActivity() {
         if (data != null && data.scheme == "winnermatka" && data.host == "payment-success") {
             val snack2 = Snackbar.make(
                 findViewById(android.R.id.content),
-                "Payment Successful! Refreshing balance...",
+                "Deposit request submitted! Waiting for Admin approval...",
                 Snackbar.LENGTH_LONG
             )
             val view: View = snack2.view

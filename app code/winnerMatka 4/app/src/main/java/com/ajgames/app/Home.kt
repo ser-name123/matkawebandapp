@@ -389,8 +389,8 @@ class Home : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListene
     private fun handleIntent(intent: Intent?) {
         if (intent?.getBooleanExtra("PAYMENT_SUCCESS", false) == true) {
             AlertDialog.Builder(this)
-                .setTitle("Payment Successful")
-                .setMessage("Your payment has been successfully processed. Your wallet balance has been updated.")
+                .setTitle("Request Submitted")
+                .setMessage("Your deposit request has been submitted. Admin will verify your UTR and approve it shortly. Your wallet balance will update once approved.")
                 .setPositiveButton("OK") { dialog, _ ->
                     dialog.dismiss()
                 }

@@ -1633,6 +1633,32 @@ class Apicontroller extends MY_ApiController
 			$inresult = $this->Frontamodel->get_data_select_type($this->tb14, $where_array, $select, $by, $type);
 			$where_type = array('user_id' => $user_id, 'transaction_type' => 2);
 			$outresult = $this->Frontamodel->get_data_select_type($this->tb14, $where_type, $select, $by, $type);
+
+			// Include pending manual QR/UPI deposit requests at top of wallet history
+			$pending_funds = $this->db
+				->where(['user_id' => $user_id, 'request_status' => 0])
+				->order_by('fund_request_id', 'DESC')
+				->get($this->tb5)
+				->result();
+			if (!empty($pending_funds)) {
+				$pending_items = [];
+				foreach ($pending_funds as $pf) {
+					$utr_lbl = !empty($pf->client_txn_id) ? ('UTR: ' . $pf->client_txn_id) : $pf->request_number;
+					$obj = new stdClass();
+					$obj->transaction_id = 'P' . $pf->fund_request_id;
+					$obj->amount = (string)$pf->request_amount;
+					$obj->transaction_type = '1';
+					$obj->transaction_note = 'Deposit Pending Approval (' . $utr_lbl . ')';
+					$obj->transfer_note = '';
+					$obj->amount_status = '0';
+					$obj->insert_date = date('d M Y h:i:s A', strtotime($pf->insert_date));
+					$obj->tx_request_number = $pf->request_number;
+					$pending_items[] = $obj;
+				}
+				$allresult = array_merge($pending_items, $allresult);
+				$inresult = array_merge($pending_items, $inresult);
+			}
+
 			if (count($allresult) > 0) {
 				$data_json['transaction_history'] = $allresult;
 				$data_json['in_history'] = $inresult;
@@ -4757,7 +4783,29 @@ class Apicontroller extends MY_ApiController
 			$user_id = $this->getUserIdFromToken($unique_token);
 			$where = array('user_id' => $user_id);
 			$by = 'id';
-			$result = $this->Frontamodel->getDataWhereDesc($this->tb50, $where, $by);
+			$auto_res = $this->Frontamodel->getDataWhereDesc($this->tb50, $where, $by);
+
+			// Include manual QR/UPI fund requests from tb_add_fund_request
+			$manual_rows = $this->db
+				->where('user_id', $user_id)
+				->order_by('fund_request_id', 'DESC')
+				->limit(50)
+				->get($this->tb5)
+				->result();
+			$manual_list = [];
+			foreach ($manual_rows as $mr) {
+				$st = 'Pending';
+				if ((int)$mr->request_status === 2) $st = 'Approved';
+				elseif ((int)$mr->request_status === 1) $st = 'Rejected';
+				$manual_list[] = [
+					'amount'         => (string)$mr->request_amount,
+					'txn_id'         => !empty($mr->client_txn_id) ? $mr->client_txn_id : $mr->request_number,
+					'payment_method' => 'QR / UPI',
+					'insert_date'    => date('d M Y h:i A', strtotime($mr->insert_date)),
+					'fund_status'    => $st,
+				];
+			}
+			$result = array_merge($manual_list, is_array($auto_res) ? $auto_res : []);
 
 			$data_json['msg'] = 'Success';
 			$data_json['status'] = true;
