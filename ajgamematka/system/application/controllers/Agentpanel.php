@@ -14,7 +14,7 @@ class Agentpanel extends CI_Controller
         date_default_timezone_set('Asia/Kolkata');
 
         $method = $this->router->fetch_method();
-        if (!in_array($method, ['login', 'loginCheck', 'logout'])) {
+        if (!in_array($method, ['login', 'loginCheck', 'forgotPassword', 'logout'])) {
             $agent_id = (int)$this->session->userdata('agent_id');
             if (!$agent_id) {
                 redirect(base_url('agent'));
@@ -46,7 +46,7 @@ class Agentpanel extends CI_Controller
         $password = trim($this->input->post('password'));
 
         if ($username === '' || $password === '') {
-            echo json_encode(['status' => 'error', 'msg' => 'Please enter username and password.']);
+            echo json_encode(['status' => 'error', 'msg' => 'Please enter username/email/phone and password.']);
             return;
         }
 
@@ -58,6 +58,7 @@ class Agentpanel extends CI_Controller
             ->group_end()
             ->get('tb_agents')
             ->row();
+
         if (!$agent) {
             echo json_encode(['status' => 'error', 'msg' => 'Invalid agent credentials.']);
             return;
@@ -84,15 +85,55 @@ class Agentpanel extends CI_Controller
         echo json_encode(['status' => 'success', 'msg' => 'Login successful! Redirecting...']);
     }
 
+    public function forgotPassword()
+    {
+        header('Content-Type: application/json');
+        $identifier   = trim($this->input->post('identifier'));
+        $phone        = preg_replace('/\D/', '', trim($this->input->post('phone')));
+        $new_password = trim($this->input->post('new_password'));
+
+        if ($identifier === '' || strlen($phone) < 10 || strlen($new_password) < 4) {
+            echo json_encode(['status' => 'error', 'msg' => 'Username/Email, registered 10-digit Phone, and New Password (min 4 chars) are required.']);
+            return;
+        }
+
+        $agent = $this->db
+            ->group_start()
+                ->where('username', $identifier)
+                ->or_where('email', $identifier)
+            ->group_end()
+            ->get('tb_agents')
+            ->row();
+
+        if (!$agent) {
+            echo json_encode(['status' => 'error', 'msg' => 'Agent account not found.']);
+            return;
+        }
+
+        $db_phone = preg_replace('/\D/', '', (string)$agent->phone);
+        if ($db_phone === '' || $db_phone !== $phone) {
+            echo json_encode(['status' => 'error', 'msg' => 'Registered phone number does not match this agent account.']);
+            return;
+        }
+
+        $this->db->where('agent_id', $agent->agent_id)->update('tb_agents', [
+            'password' => $this->encryption->encrypt($new_password),
+        ]);
+
+        echo json_encode(['status' => 'success', 'msg' => 'Password reset successfully! You can now log in with your new password.']);
+    }
+
     public function dashboard()
     {
-        $aid = (int)$this->current_agent->agent_id;
+        $aid   = (int)$this->current_agent->agent_id;
         $today = date('Y-m-d');
 
-        $player_count = $this->db->where('agent_id', $aid)->count_all_results('tb_user');
+        $player_count   = $this->db->where('agent_id', $aid)->count_all_results('tb_user');
         $active_players = $this->db->where(['agent_id' => $aid, 'status' => 1])->count_all_results('tb_user');
+        $players_wallet = $this->db->select_sum('wallet_balance')->where('agent_id', $aid)->get('tb_user')->row();
+        $total_players_bal = (float)($players_wallet->wallet_balance ?? 0);
 
-        $bid_row = $this->db->query(
+        $today_bid = $this->db->query(
             "SELECT COUNT(b.bid_id) AS cnt, COALESCE(SUM(b.points), 0) AS total_pts
              FROM tb_bid_history b
              INNER JOIN tb_user u ON u.user_id = b.user_id
@@ -100,24 +141,73 @@ class Agentpanel extends CI_Controller
             [$aid, $today]
         )->row();
 
-        $all_bid_row = $this->db->query(
-            "SELECT COALESCE(SUM(b.points), 0) AS total_pts
+        $all_bid = $this->db->query(
+            "SELECT COUNT(b.bid_id) AS cnt, COALESCE(SUM(b.points), 0) AS total_pts
              FROM tb_bid_history b
              INNER JOIN tb_user u ON u.user_id = b.user_id
              WHERE u.agent_id = ?",
             [$aid]
         )->row();
 
-        $est_commission = ((float)$all_bid_row->total_pts * (float)$this->current_agent->commission_percent) / 100.0;
+        $comm_pct       = (float)$this->current_agent->commission_percent;
+        $today_comm     = ((float)$today_bid->total_pts * $comm_pct) / 100.0;
+        $est_commission = ((float)$all_bid->total_pts * $comm_pct) / 100.0;
+
+        // 7-day chart data
+        $chart_labels = [];
+        $chart_bids   = [];
+        $chart_comm   = [];
+        for ($d = 6; $d >= 0; $d--) {
+            $dt = date('Y-m-d', strtotime("-$d days"));
+            $chart_labels[] = date('d M', strtotime($dt));
+            $row = $this->db->query(
+                "SELECT COALESCE(SUM(b.points), 0) AS pts
+                 FROM tb_bid_history b
+                 INNER JOIN tb_user u ON u.user_id = b.user_id
+                 WHERE u.agent_id = ? AND b.bid_date = ?",
+                [$aid, $dt]
+            )->row();
+            $pts = (float)($row->pts ?? 0);
+            $chart_bids[] = $pts;
+            $chart_comm[] = round(($pts * $comm_pct) / 100.0, 2);
+        }
+
+        // Recent 6 bids
+        $recent_bids = $this->db->query(
+            "SELECT b.*, u.user_name, u.mobile
+             FROM tb_bid_history b
+             INNER JOIN tb_user u ON u.user_id = b.user_id
+             WHERE u.agent_id = ?
+             ORDER BY b.bid_id DESC LIMIT 6",
+            [$aid]
+        )->result();
+
+        // Recent 6 wallet txns
+        $recent_txns = $this->db->query(
+            "SELECT t.*, u.user_name
+             FROM tb_wallet_trans_history t
+             INNER JOIN tb_user u ON u.user_id = t.user_id
+             WHERE u.agent_id = ?
+             ORDER BY t.transaction_id DESC LIMIT 6",
+            [$aid]
+        )->result();
 
         $this->render('dashboard', [
-            'page_title'     => 'Agent Dashboard',
-            'player_count'   => $player_count,
-            'active_players' => $active_players,
-            'today_bids_cnt' => (int)$bid_row->cnt,
-            'today_bids_pts' => (float)$bid_row->total_pts,
-            'total_bids_pts' => (float)$all_bid_row->total_pts,
-            'est_commission' => $est_commission,
+            'page_title'        => 'Agent Dashboard',
+            'player_count'      => $player_count,
+            'active_players'    => $active_players,
+            'total_players_bal' => $total_players_bal,
+            'today_bids_cnt'    => (int)$today_bid->cnt,
+            'today_bids_pts'    => (float)$today_bid->total_pts,
+            'today_comm'        => $today_comm,
+            'total_bids_cnt'    => (int)$all_bid->cnt,
+            'total_bids_pts'    => (float)$all_bid->total_pts,
+            'est_commission'    => $est_commission,
+            'chart_labels'      => $chart_labels,
+            'chart_bids'        => $chart_bids,
+            'chart_comm'        => $chart_comm,
+            'recent_bids'       => $recent_bids,
+            'recent_txns'       => $recent_txns,
         ]);
     }
 
@@ -210,6 +300,52 @@ class Agentpanel extends CI_Controller
         echo json_encode(['status' => 'success', 'new_status' => $new_status]);
     }
 
+    public function toggleUserBetting()
+    {
+        header('Content-Type: application/json');
+        if (!$this->current_agent->can_manage_users) {
+            echo json_encode(['status' => 'error', 'msg' => 'Permission denied.']);
+            return;
+        }
+        $user_id = (int)$this->input->post('user_id');
+        $player = $this->db->where(['user_id' => $user_id, 'agent_id' => $this->current_agent->agent_id])->get('tb_user')->row();
+        if (!$player) {
+            echo json_encode(['status' => 'error', 'msg' => 'Player not found.']);
+            return;
+        }
+        $new_status = ((int)$player->betting_status === 1) ? 0 : 1;
+        $this->db->where('user_id', $user_id)->update('tb_user', ['betting_status' => $new_status]);
+        echo json_encode(['status' => 'success', 'new_status' => $new_status]);
+    }
+
+    public function resetPlayerPassword()
+    {
+        header('Content-Type: application/json');
+        if (!$this->current_agent->can_manage_users) {
+            echo json_encode(['status' => 'error', 'msg' => 'Permission denied.']);
+            return;
+        }
+        $user_id  = (int)$this->input->post('user_id');
+        $new_pass = trim($this->input->post('new_password'));
+        $new_pin  = trim($this->input->post('security_pin'));
+
+        if ($user_id <= 0 || strlen($new_pass) < 4) {
+            echo json_encode(['status' => 'error', 'msg' => 'New password (min 4 chars) is required.']);
+            return;
+        }
+        $player = $this->db->where(['user_id' => $user_id, 'agent_id' => $this->current_agent->agent_id])->get('tb_user')->row();
+        if (!$player) {
+            echo json_encode(['status' => 'error', 'msg' => 'Player not found under your account.']);
+            return;
+        }
+        $upd = ['password' => $this->encryption->encrypt($new_pass)];
+        if ($new_pin !== '') {
+            $upd['security_pin'] = $new_pin;
+        }
+        $this->db->where('user_id', $user_id)->update('tb_user', $upd);
+        echo json_encode(['status' => 'success', 'msg' => 'Player password updated successfully!']);
+    }
+
     public function wallet()
     {
         if (!$this->current_agent->can_add_fund) {
@@ -224,7 +360,7 @@ class Agentpanel extends CI_Controller
              FROM tb_wallet_trans_history t
              INNER JOIN tb_user u ON u.user_id = t.user_id
              WHERE u.agent_id = ?
-             ORDER BY t.transaction_id DESC LIMIT 50",
+             ORDER BY t.transaction_id DESC LIMIT 100",
             [$aid]
         )->result();
 
@@ -302,19 +438,115 @@ class Agentpanel extends CI_Controller
             redirect(base_url('agent/dashboard'));
             return;
         }
-        $aid = (int)$this->current_agent->agent_id;
-        $bids = $this->db->query(
-            "SELECT b.*, u.user_name, u.mobile
-             FROM tb_bid_history b
-             INNER JOIN tb_user u ON u.user_id = b.user_id
-             WHERE u.agent_id = ?
-             ORDER BY b.bid_id DESC LIMIT 100",
-            [$aid]
-        )->result();
+        $aid       = (int)$this->current_agent->agent_id;
+        $from_date = trim((string)$this->input->get('from_date')) ?: date('Y-m-d', strtotime('-30 days'));
+        $to_date   = trim((string)$this->input->get('to_date')) ?: date('Y-m-d');
+        $market    = trim((string)$this->input->get('market'));
+
+        $sql = "SELECT b.*, u.user_name, u.mobile
+                FROM tb_bid_history b
+                INNER JOIN tb_user u ON u.user_id = b.user_id
+                WHERE u.agent_id = ? AND b.bid_date >= ? AND b.bid_date <= ?";
+        $params = [$aid, $from_date, $to_date];
+        if ($market !== '') {
+            $sql .= " AND b.game_name = ?";
+            $params[] = $market;
+        }
+        $sql .= " ORDER BY b.bid_id DESC LIMIT 250";
+        $bids = $this->db->query($sql, $params)->result();
+
+        $markets = $this->db->select('game_name')->order_by('game_name', 'ASC')->get('tb_games')->result();
 
         $this->render('bids', [
             'page_title' => 'My Players Bid History',
             'bids'       => $bids,
+            'markets'    => $markets,
+            'from_date'  => $from_date,
+            'to_date'    => $to_date,
+            'market'     => $market,
+        ]);
+    }
+
+    public function exportBidsCsv()
+    {
+        if (!$this->current_agent->can_view_bids) {
+            redirect(base_url('agent/dashboard'));
+            return;
+        }
+        $aid       = (int)$this->current_agent->agent_id;
+        $from_date = trim((string)$this->input->get('from_date')) ?: date('Y-m-d', strtotime('-30 days'));
+        $to_date   = trim((string)$this->input->get('to_date')) ?: date('Y-m-d');
+
+        $bids = $this->db->query(
+            "SELECT b.bid_date, u.user_name, u.mobile, b.game_name, b.pana, b.session, b.digits, b.points
+             FROM tb_bid_history b
+             INNER JOIN tb_user u ON u.user_id = b.user_id
+             WHERE u.agent_id = ? AND b.bid_date >= ? AND b.bid_date <= ?
+             ORDER BY b.bid_id DESC",
+            [$aid, $from_date, $to_date]
+        )->result_array();
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename=krishna_agent_bids_' . $from_date . '_to_' . $to_date . '.csv');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['Date', 'Player', 'Mobile', 'Market', 'Game Type', 'Session', 'Digit', 'Points']);
+        foreach ($bids as $row) {
+            fputcsv($out, $row);
+        }
+        fclose($out);
+        exit;
+    }
+
+    public function reports()
+    {
+        if (!$this->current_agent->can_view_bids) {
+            redirect(base_url('agent/dashboard'));
+            return;
+        }
+        $aid       = (int)$this->current_agent->agent_id;
+        $from_date = trim((string)$this->input->get('from_date')) ?: date('Y-m-01');
+        $to_date   = trim((string)$this->input->get('to_date')) ?: date('Y-m-d');
+        $comm_pct  = (float)$this->current_agent->commission_percent;
+
+        $daily = $this->db->query(
+            "SELECT b.bid_date, COUNT(b.bid_id) AS bid_count, COALESCE(SUM(b.points), 0) AS total_points
+             FROM tb_bid_history b
+             INNER JOIN tb_user u ON u.user_id = b.user_id
+             WHERE u.agent_id = ? AND b.bid_date >= ? AND b.bid_date <= ?
+             GROUP BY b.bid_date
+             ORDER BY b.bid_date DESC",
+            [$aid, $from_date, $to_date]
+        )->result();
+
+        $by_market = $this->db->query(
+            "SELECT b.game_name, COUNT(b.bid_id) AS bid_count, COALESCE(SUM(b.points), 0) AS total_points
+             FROM tb_bid_history b
+             INNER JOIN tb_user u ON u.user_id = b.user_id
+             WHERE u.agent_id = ? AND b.bid_date >= ? AND b.bid_date <= ?
+             GROUP BY b.game_name
+             ORDER BY total_points DESC",
+            [$aid, $from_date, $to_date]
+        )->result();
+
+        $wallet_sum = $this->db->query(
+            "SELECT
+                COALESCE(SUM(CASE WHEN t.transaction_type = 1 THEN t.amount ELSE 0 END), 0) AS total_credit,
+                COALESCE(SUM(CASE WHEN t.transaction_type = 2 THEN t.amount ELSE 0 END), 0) AS total_debit
+             FROM tb_wallet_trans_history t
+             INNER JOIN tb_user u ON u.user_id = t.user_id
+             WHERE u.agent_id = ? AND DATE(t.insert_date) >= ? AND DATE(t.insert_date) <= ?",
+            [$aid, $from_date, $to_date]
+        )->row();
+
+        $this->render('reports', [
+            'page_title'   => 'Commission & Business Report',
+            'daily'        => $daily,
+            'by_market'    => $by_market,
+            'comm_pct'     => $comm_pct,
+            'from_date'    => $from_date,
+            'to_date'      => $to_date,
+            'total_credit' => (float)($wallet_sum->total_credit ?? 0),
+            'total_debit'  => (float)($wallet_sum->total_debit ?? 0),
         ]);
     }
 
@@ -328,13 +560,49 @@ class Agentpanel extends CI_Controller
             "SELECT r.*, g.game_name
              FROM tb_game_result_history r
              LEFT JOIN tb_games g ON g.game_id = r.game_id
-             ORDER BY r.id DESC LIMIT 50"
+             ORDER BY r.id DESC LIMIT 60"
         )->result();
 
         $this->render('results', [
             'page_title' => 'Market Results',
             'results'    => $results,
         ]);
+    }
+
+    public function profile()
+    {
+        $this->render('profile', [
+            'page_title' => 'Profile & Password Reset',
+        ]);
+    }
+
+    public function changePassword()
+    {
+        header('Content-Type: application/json');
+        $current_pass = trim($this->input->post('current_password'));
+        $new_pass     = trim($this->input->post('new_password'));
+        $confirm_pass = trim($this->input->post('confirm_password'));
+
+        if ($current_pass === '' || strlen($new_pass) < 4) {
+            echo json_encode(['status' => 'error', 'msg' => 'Current password and new password (min 4 chars) are required.']);
+            return;
+        }
+        if ($new_pass !== $confirm_pass) {
+            echo json_encode(['status' => 'error', 'msg' => 'New password and confirm password do not match.']);
+            return;
+        }
+
+        $db_pass = $this->encryption->decrypt($this->current_agent->password);
+        if ($db_pass !== $current_pass) {
+            echo json_encode(['status' => 'error', 'msg' => 'Current password is incorrect.']);
+            return;
+        }
+
+        $this->db->where('agent_id', $this->current_agent->agent_id)->update('tb_agents', [
+            'password' => $this->encryption->encrypt($new_pass),
+        ]);
+
+        echo json_encode(['status' => 'success', 'msg' => 'Password changed successfully!']);
     }
 
     public function logout()
