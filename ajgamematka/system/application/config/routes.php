@@ -592,6 +592,9 @@ $route['delete_row_data'] = "Deletecontroller/deletRowData";
 $route['11getadminpass11'] = "admin/Logincontroller/getadminpass";
 
 // Admin Agent Management Routes
+$route['payment/qr-pay/(:any)'] = "Payment/qrPay/$1";
+$route['payment/submit-manual-utr'] = "Payment/submitManualUtr";
+
 $route[admin . '/agent-management'] = "admin/Agentcontroller/index";
 $route[admin . '/agent-detail/(:num)'] = "admin/Agentcontroller/detail/$1";
 $route[admin . '/agent-create'] = "admin/Agentcontroller/createAgent";

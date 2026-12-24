@@ -596,99 +596,28 @@ class Apicontroller extends MY_ApiController
     // 🔑 STEP 1: Generate request number (STRING SAFE)
     $request_number = 'FR' . time() . rand(100, 999);
 
-    // 🔑 STEP 2: Save fund request (PENDING)
+    // 🔑 STEP 2: Save fund request (PENDING for Admin approval)
     $this->Frontbmodel->insertData($this->tb5, [
-        'user_id'         => $user_id,
-        'request_amount' => $request_amount,
-        'request_number' => $request_number,
-        'status'         => 0, // pending
-        'request_status' => 'Pending',
-        'insert_date'    => $this->insert_date
+        'user_id'              => $user_id,
+        'request_amount'       => $request_amount,
+        'request_number'       => $request_number,
+        'request_status'       => 0, // 0 = Pending (shows Accept/Reject in Admin Fund Request)
+        'fund_payment_receipt' => '',
+        'status'               => 1,
+        'insert_date'          => $this->insert_date
     ]);
 
     $fund_request_id = $this->db->insert_id();
 
-    // 🔑 STEP 3: CALL ORDER CREATE API
-    // $payload = [
-    //     'key'             => '00fcbff3-5518-4b10-bff0-53bbc4d1bf4b',
-    //     'client_txn_id'   => (string) $request_number,
-    //     'amount'          => (string) $request_amount,
-    //     'p_info'          => 'Add Wallet Fund',
-    //     'customer_name'   => 'User-' . $user_id,
-    //     'customer_email'  => 'user' . $user_id . '@mail.com',
-    //     'customer_mobile' => '9999999999',
-    //     'redirect_url'    => 'https://matka.divanex.in/payment/return'
-    // ];
-
-    // $ch = curl_init('https://api.ekqr.in/api/create_order');
-    // curl_setopt_array($ch, [
-    //     CURLOPT_RETURNTRANSFER => true,
-    //     CURLOPT_POST           => true,
-    //     CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-    //     CURLOPT_POSTFIELDS     => json_encode($payload),
-    //     CURLOPT_TIMEOUT        => 30
-    // ]);
-   $payload = [
-    'customer_mobile' => '9999999999',
-    'user_token'      => '383733e86b783df83b3bb238ea55415c',
-    'amount'          => $request_amount,
-    'order_id'        => (string) $request_number,
-    'redirect_url'    => base_url('payment/return?order_id=' . $request_number),
-    'remark1'         => 'testremark',
-    'remark2'         => 'testremark2',
-];
-
-$curl = curl_init();
-
-curl_setopt_array($curl, [
-    CURLOPT_URL => 'https://www.trustope.com/api/create-order',
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-
-    // ✅ Auto form-encoded
-    CURLOPT_POSTFIELDS => http_build_query($payload),
-
-    CURLOPT_HTTPHEADER => [
-        'Content-Type: application/x-www-form-urlencoded'
-    ],
-]);
-
-
-$response = curl_exec($curl);
-
-    if(curl_errno($curl)){
-        echo json_encode(['status'=>false,'msg'=>curl_error($curl)]);
-        return;
-    }
-
-    curl_close($curl);
-
-    // ✅ Decode response
-    $order_response = json_decode($response,true);
-
-    // ❌ Failed
-    if(empty($order_response['status'])){
-        $this->db->where('fund_request_id',$fund_request_id);
-        $this->db->update($this->tb5,[
-            'status'=>2,
-            'request_status'=>'Failed'
-        ]);
-
-        echo json_encode([
-            'status'=>false,
-            'msg'=>$order_response['message'] ?? 'Order failed'
-        ]);
-        return;
-    }
-
-    // ✅ Success
+    // 🔑 STEP 3: Return Manual QR + UTR Checkout URL (uses Admin uploaded QR + UPI ID)
     echo json_encode([
-        'status'=>true,
-        'msg'=>'Order Created',
-        'fund_request_id'=>$fund_request_id,
-        'request_number'=>$request_number,
-        'payment_url'=>$order_response['result']['payment_url']
+        'status'          => true,
+        'msg'             => 'Order Created',
+        'fund_request_id' => $fund_request_id,
+        'request_number'  => $request_number,
+        'payment_url'     => base_url('payment/qr-pay/' . $request_number)
     ]);
+    return;
     
 
 // $response = curl_exec($curl);

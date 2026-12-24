@@ -55,7 +55,7 @@ class FundRequestcontroller extends MY_AdminController {
 		$order = $columns[$this->input->post('order')[0]['column']];
 		$dir = $this->input->post('order')[0]['dir'];
 		
-		$sql = "SELECT fund_request_id,user_name,request_amount,request_number,request_status,fund_payment_receipt,
+		$sql = "SELECT fund_request_id,user_name,request_amount,request_number,request_status,fund_payment_receipt,client_txn_id,
 		date_format(a.insert_date,'%d %b %Y') as insert_date,a.user_id";
 		$sql.=" FROM ".$this->tb5." a LEFT JOIN ".$this->tb3." b ON b.user_id = a.user_id WHERE 1=1";
 
@@ -88,7 +88,11 @@ class FundRequestcontroller extends MY_AdminController {
 				$nestedData['user_name'] = '<a href="'.base_url().admin.'/view-user/'.$rs->user_id.'">'.$rs->user_name.'</a>';
 				$request_amount = '&#x20b9;'.$rs->request_amount;
 				$nestedData['request_amount'] = $request_amount;
-				$nestedData['request_number'] = $rs->request_number;
+				$req_disp = $rs->request_number;
+				if (!empty($rs->client_txn_id)) {
+					$req_disp .= '<br><span class="badge badge-warning">UTR: ' . htmlspecialchars($rs->client_txn_id) . '</span>';
+				}
+				$nestedData['request_number'] = $req_disp;
 				$receipt_img='N/A';
 				if($rs->fund_payment_receipt!=""){
 					$receipt_img='<li><a class="item" href="'.base_url().'uploads/file/'.$rs->fund_payment_receipt.'" data-original-title="" title=""><img class="icons" src="'.base_url().'uploads/file/'.$rs->fund_payment_receipt.'"></a></li>';
