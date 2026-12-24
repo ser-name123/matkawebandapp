@@ -1,0 +1,2 @@
+rootProject.name = "Kalyan Star Online"
+include ':app'

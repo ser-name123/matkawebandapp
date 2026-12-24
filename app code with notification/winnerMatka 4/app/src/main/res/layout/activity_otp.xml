@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_E8EDE7"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:fillViewport="true"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:orientation="vertical"
+            android:layout_height="match_parent">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="250dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:background="@drawable/ic_login_bg" />
+
+
+                <ImageView
+                    android:id="@+id/otpImg"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:layout_alignParentBottom="true"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/ic_otp" />
+
+                <ImageView
+                    android:id="@+id/passImg"
+                    android:visibility="gone"
+                    android:layout_marginBottom="10dp"
+                    android:layout_width="170dp"
+                    android:layout_height="170dp"
+                    android:layout_alignParentBottom="true"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/createpass" />
+
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/otpLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/round_top_half"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="40dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="20dp"
+                            android:fontFamily="@font/vollkorn_bold"
+                            android:includeFontPadding="true"
+                            android:text="Submit OTP"
+                            android:textColor="@color/color_012E4A"
+                            android:textSize="15dp" />
+
+                        <View
+                            android:layout_width="40dp"
+                            android:layout_height="7dp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_marginTop="10dp"
+                            android:alpha=".3"
+                            android:background="@color/color_BBBDBB" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvOTPSentMessage"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="20dp"
+                            android:fontFamily="@font/vollkorn_regular"
+                            android:includeFontPadding="true"
+                            android:text="Welcome to"
+                            android:textColor="@color/color_BBBDBB"
+                            android:textSize="11dp" />
+
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginTop="35dp"
+                    android:fontFamily="@font/vollkorn_regular"
+                    android:includeFontPadding="true"
+                    android:text="OTP*"
+                    android:textColor="@color/color_012E4A"
+                    android:textSize="10dp" />
+
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginEnd="20dp"
+                    android:fontFamily="@font/vollkorn_regular"
+                    android:background="@drawable/border_round_white"
+                    android:hint="Enter OTP"
+                    android:maxLength="4"
+                    android:drawableEnd="@drawable/ic_otp_verify"
+                    android:drawablePadding="10dp"
+                    android:textSize="11sp"
+                    android:inputType="phone"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="5dp"
+                    android:textAppearance="@style/customTextTheme"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/black"
+                    tools:ignore="RtlSymmetry" />
+
+
+                <ProgressBar
+                    android:id="@+id/progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="35dp"
+                    android:backgroundTint="@color/colorPrimary"
+                    android:indeterminateTint="@color/colorPrimary"
+                    android:visibility="gone" />
+
+
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnVerify"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="25dp"
+                    android:fontFamily="@font/vollkorn_regular"
+                    android:layout_marginEnd="20dp"
+                    android:background="@drawable/button_theme"
+                    android:elevation="0dp"
+                    android:text="Submit"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="15sp" />
+
+
+            </LinearLayout>
+
+
+
+            <RelativeLayout
+                android:id="@+id/progressbar2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:background="@color/transparent"
+                android:gravity="center"
+                android:visibility="gone">
+
+                <include layout="@layout/custom_progress_bar" />
+            </RelativeLayout>
+
+
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

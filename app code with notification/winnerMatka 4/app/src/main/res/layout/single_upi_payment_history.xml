@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:cardCornerRadius="0dp"
+    app:cardElevation="0dp"
+    app:cardBackgroundColor="@color/white"
+    android:layout_margin="5dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:id="@+id/homerecycle_mainlayout"
+       >
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_height="wrap_content">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:textStyle="bold"
+                    android:id="@+id/single_addfund_refreno"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
+                    android:text="@string/trans_id"/>
+            </RelativeLayout>
+
+
+
+
+
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:gravity="center"
+                >
+
+
+                <TextView
+                    android:id="@+id/single_addfund_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/payment_back"
+                    android:gravity="start"
+                    android:paddingStart="5dp"
+                    android:textStyle="bold"
+                    android:paddingEnd="5dp"
+                    android:text="@string/_20"
+                    android:textColor="@color/green"
+                    android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/single_addfund_fundnote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/single_addfund_amount"
+                    android:gravity="start"
+                    android:text="@string/transfer_fund_note"
+                    android:textColor="@color/black"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/single_addfund_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/single_addfund_fundnote"
+                    android:gravity="start"
+                    android:text="@string/dummy_date"
+                    android:textColor="@color/black"
+                    android:textSize="14sp" />
+            </RelativeLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_gravity="center"
+            android:orientation="horizontal"
+           >
+
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:textStyle="bold"
+                        android:layout_gravity="center_vertical"
+                        android:text="@string/auto_approved"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:id="@+id/single_addfund_statustxt">
+
+                    </TextView>
+
+
+
+
+
+
+        </LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="2dp"
+    android:background="@color/white_off"
+    android:layout_gravity="end"/>
+    </LinearLayout>
+
+
+</androidx.cardview.widget.CardView>

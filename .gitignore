@@ -1,0 +1,17 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+**/__MACOSX/
+**/.idea/
+*.iml
+
+# Android / Gradle build caches & local paths
+**/.gradle/
+**/build/
+**/local.properties
+**/captures/
+*.hprof
+
+# Logs
+*.log
+error_log

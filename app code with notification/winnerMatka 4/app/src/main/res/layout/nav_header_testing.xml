@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/white">
+
+    <!-- Header Section -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="32dp"
+        android:paddingBottom="24dp"
+        android:background="@color/white">
+
+        <!-- User Icon - Light Teal Circle with White Stroke -->
+        <ImageView
+            android:id="@+id/user_profile_icon"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_centerHorizontal="true"
+            android:src="@drawable/header_icon_background"
+            android:contentDescription="User Profile" />
+
+        <!-- Person Icon Overlay (using FrameLayout approach) -->
+        <FrameLayout
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_centerHorizontal="true">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_baseline_person_24"
+                android:tint="@color/white" />
+        </FrameLayout>
+
+        <!-- User Name - Bold Black -->
+        <TextView
+            android:id="@+id/nav_usernametxt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/user_profile_icon"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="16dp"
+            android:text="@string/login"
+            android:textColor="@color/black"
+            android:textSize="18sp"
+            android:fontFamily="@font/poppins_semibold"
+            android:textStyle="bold" />
+
+        <!-- User Phone/ID - Grey -->
+        <TextView
+            android:id="@+id/nav_phonenumbertxt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/nav_usernametxt"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="4dp"
+            android:text="@string/user_name"
+            android:textColor="@color/gray"
+            android:textSize="14sp"
+            android:fontFamily="@font/poppins_light" />
+
+        <!-- Hidden user first letter for fallback -->
+        <TextView
+            android:id="@+id/userFirstLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </RelativeLayout>
+
+    <!-- Menu Items Section -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+
+            <!-- Profile -->
+            <RelativeLayout
+                android:id="@+id/menuItemUserProfile"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_profile"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_profile"
+                    android:layout_alignTop="@id/icon_profile"
+                    android:layout_alignEnd="@id/icon_profile"
+                    android:layout_alignBottom="@id/icon_profile"
+                    android:src="@drawable/ic_baseline_person_24"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_profile"
+                    android:text="@string/user_profile"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Play Starline (Selected State) -->
+            <RelativeLayout
+                android:id="@+id/menuItemPlayStarline"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_selected"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_starline"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_starline"
+                    android:layout_alignTop="@id/icon_starline"
+                    android:layout_alignEnd="@id/icon_starline"
+                    android:layout_alignBottom="@id/icon_starline"
+                    android:src="@drawable/winhist"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_starline"
+                    android:text="Play Starline"
+                    android:textColor="@color/mainColor"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Wallet -->
+            <RelativeLayout
+                android:id="@+id/menuItemUserWallet"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_wallet"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_centerHorizontal="true"
+                    android:layout_alignStart="@id/icon_wallet"
+                    android:layout_alignTop="@id/icon_wallet"
+                    android:layout_alignEnd="@id/icon_wallet"
+                    android:layout_alignBottom="@id/icon_wallet"
+                    android:text="$"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_wallet"
+                    android:text="@string/wallet"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Add Points -->
+            <RelativeLayout
+                android:id="@+id/menuItemAddfunds"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_add"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_add"
+                    android:layout_alignTop="@id/icon_add"
+                    android:layout_alignEnd="@id/icon_add"
+                    android:layout_alignBottom="@id/icon_add"
+                    android:src="@drawable/ic_white_add_circle_24"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_add"
+                    android:text="Add Points"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Withdraw Point -->
+            <RelativeLayout
+                android:id="@+id/menuItemWithdrawfunds"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_withdraw"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_withdraw"
+                    android:layout_alignTop="@id/icon_withdraw"
+                    android:layout_alignEnd="@id/icon_withdraw"
+                    android:layout_alignBottom="@id/icon_withdraw"
+                    android:src="@drawable/ic_withdraw"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_withdraw"
+                    android:text="Withdraw Point"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Transfer Points -->
+            <RelativeLayout
+                android:id="@+id/menuItemTransferfunds"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_transfer"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_centerHorizontal="true"
+                    android:layout_alignStart="@id/icon_transfer"
+                    android:layout_alignTop="@id/icon_transfer"
+                    android:layout_alignEnd="@id/icon_transfer"
+                    android:layout_alignBottom="@id/icon_transfer"
+                    android:text="⇄"
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_transfer"
+                    android:text="@string/transfer_points"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Settings -->
+            <RelativeLayout
+                android:id="@+id/menuItemSettings"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_settings"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_settings"
+                    android:layout_alignTop="@id/icon_settings"
+                    android:layout_alignEnd="@id/icon_settings"
+                    android:layout_alignBottom="@id/icon_settings"
+                    android:src="@android:drawable/ic_menu_preferences"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_settings"
+                    android:text="Settings"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Share App -->
+            <RelativeLayout
+                android:id="@+id/menuItemShare"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_share"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_share"
+                    android:layout_alignTop="@id/icon_share"
+                    android:layout_alignEnd="@id/icon_share"
+                    android:layout_alignBottom="@id/icon_share"
+                    android:src="@android:drawable/ic_menu_share"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_share"
+                    android:text="Share App"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Change Password -->
+            <RelativeLayout
+                android:id="@+id/menuItemChangePassword"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_password"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_password"
+                    android:layout_alignTop="@id/icon_password"
+                    android:layout_alignEnd="@id/icon_password"
+                    android:layout_alignBottom="@id/icon_password"
+                    android:src="@drawable/ic_baseline_lock_24"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_password"
+                    android:text="@string/change_password"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Logout -->
+            <RelativeLayout
+                android:id="@+id/menuItemLogout"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_logout"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_logout"
+                    android:layout_alignTop="@id/icon_logout"
+                    android:layout_alignEnd="@id/icon_logout"
+                    android:layout_alignBottom="@id/icon_logout"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_logout"
+                    android:text="@string/logout"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Game Rate -->
+            <RelativeLayout
+                android:id="@+id/menuItemGameRate"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/menu_item_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/icon_game_rate"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/icon_circle_background"
+                    android:padding="6dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignStart="@id/icon_game_rate"
+                    android:layout_alignTop="@id/icon_game_rate"
+                    android:layout_alignEnd="@id/icon_game_rate"
+                    android:layout_alignBottom="@id/icon_game_rate"
+                    android:src="@drawable/gamerate"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="16dp"
+                    android:layout_toEndOf="@id/icon_game_rate"
+                    android:text="@string/game_rate"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/poppins_semibold" />
+
+            </RelativeLayout>
+
+            <!-- Hidden menu items for backward compatibility -->
+            <RelativeLayout
+                android:id="@+id/menuItemBidHistory"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemUserWinHistory"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItempaytm"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemphonepe"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemgpay"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemContact"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemRating"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemGameChart"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <RelativeLayout
+                android:id="@+id/menuItemKseKhleGame"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/walletLabel"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/upiLabal"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

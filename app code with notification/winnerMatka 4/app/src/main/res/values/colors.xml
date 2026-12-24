@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core neutrals -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="white_off">#F7F3F5</color>
+    <color name="gray">#808080</color>
+    <color name="transparent">#00FFFFFF</color>
+
+    <!-- Brand palette based on provided maroon UI -->
+    <!-- Main maroon used for app bar, primary buttons, bottom nav, etc. -->
+    <color name="mainColor">#8B0014</color>
+    <!-- Darker maroon for status bar and pressed states -->
+    <color name="statusBar">#5C0010</color>
+    <!-- Global screen background color (light yellow) -->
+    <color name="background">#FFFACC</color>
+    <!-- Card surfaces (game tiles, sheets, etc.) -->
+    <color name="cardColor">#FFFFFF</color>
+    <!-- Primary text used on light backgrounds -->
+    <color name="textColor">#3A0D14</color>
+    <!-- Accent gold used for balances, highlights, and chips -->
+    <color name="yellowColor">#FFC857</color>
+    <!-- Supporting colors -->
+    <color name="red">#D32F2F</color>
+    <!-- Success green (amounts/icons) -->
+    <color name="green">#22C55E</color>
+    <color name="sky_blue">#0099FF</color>
+
+    <!-- Backwards-compatible teal aliases used in some layouts/drawables.
+         These are mapped into the new maroon theme so existing references still build. -->
+    <color name="lightTealBackground">#FFFACC</color>
+    <color name="tealBackground">#8B0014</color>
+
+
+
+
+    <!-- Keep legacy names aligned with mainColor -->
+    <color name="purple_200">#8B0014</color>
+    <color name="purple_500">#8B0014</color>
+    <color name="purple_700">#5C0010</color>
+    <color name="colorPrimary">#8B0014</color>
+    <color name="colorPrimaryDark">#5C0010</color>
+    <color name="colorAccent">#FFC857</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="color_383838">#383838</color>
+    <color name="color_036280">#036280</color>
+    <color name="color_0F535353">#0F535353</color>
+    <color name="color_989898">#989898</color>
+    <color name="color_909090">#909090</color>
+    <color name="color_FF2204">#FF2204</color>
+    <color name="color_F2F3F4">#F2F3F4</color>
+    <color name="color_F2F2F2">#F2F2F2</color>
+    <color name="color_E8EDE7">#E8EDE7</color>
+    <color name="color_BBBDBB">#BBBDBB</color>
+    <color name="color_D9F3FB">#D9F3FB</color>
+    <color name="color_2E3B42">#2E3B42</color>
+    <color name="color_E4E7E9">#E4E7E9</color>
+    <color name="color_5CF100">#5CF100</color>
+    <color name="color_FFDE00">#FFDE00</color>
+    <color name="color_20A05C">#20A05C</color>
+    <color name="color_012E4A">#012E4A</color>
+    <color name="color_D11900">#D11900</color>
+
+
+</resources>

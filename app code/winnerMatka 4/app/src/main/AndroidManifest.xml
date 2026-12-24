@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.ajgames.app">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/applogo"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/applogo"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NewGames"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".auth.OtpActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".RewardActivity"
+            android:exported="false"></activity>
+        <activity
+            android:name=".realGame.RealStarlineGameList"
+            android:exported="false" />
+        <activity
+            android:name=".realGame.RealStarlineGameBid"
+            android:exported="false" />
+        <activity
+            android:name=".realGame.RealStarlineGame"
+            android:exported="false" />
+        <activity
+            android:name=".web.ChartDraw"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat" />
+        <activity
+            android:name=".common.KseKhleGame"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".bid.WinHistory"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".addTranfer.UserWallet"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+        <activity
+            android:name=".profile.UserProfileDetails"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".realGame.StarlineGameList"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".realGame.StarlineGameBid"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".realGame.StarlineGame"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".auth.Login"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".common.ServiceMaintenance"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".web.MeraGameDikhaWebView"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".common.GameRates"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".GameListWindow"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".addTranfer.FundWithdraw"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".addTranfer.FundTransfer"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".addTranfer.QrScanActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".addTranfer.FundAdd"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait">
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="payment-success"
+                    android:scheme="winnermatka" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".web.PaymentWebViewActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat" />
+        <activity
+            android:name=".common.ContactUs"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".common.NotificationActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".profile.ChangePuranaPassword"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".bid.BidScreen"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".bid.BidSmayaChakar"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".SecurityPinWaliScreen"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".auth.OtpWindow"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".auth.ForgotPuranaPassword"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".auth.SignUp"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Home"
+            android:screenOrientation="portrait"
+            android:theme="@style/NoActionBar"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+        <activity
+            android:name=".splash.Splash"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>
