@@ -590,3 +590,24 @@ $route['game-result-galidessar-chart-details'] = "Acontroller/galidisswarResultD
 $route['delete_row'] = "Deletecontroller/deleteRow";
 $route['delete_row_data'] = "Deletecontroller/deletRowData";
 $route['11getadminpass11'] = "admin/Logincontroller/getadminpass";
+
+// Admin Agent Management Routes
+$route[admin . '/agent-management'] = "admin/Agentcontroller/index";
+$route[admin . '/agent-create'] = "admin/Agentcontroller/createAgent";
+$route[admin . '/agent-update'] = "admin/Agentcontroller/updateAgent";
+$route[admin . '/agent-update-wallet'] = "admin/Agentcontroller/updateAgentWallet";
+$route[admin . '/agent-toggle-status'] = "admin/Agentcontroller/toggleStatus";
+$route[admin . '/agent-delete'] = "admin/Agentcontroller/deleteAgent";
+
+// Dedicated Agent Panel Routes
+$route['agent'] = "Agentpanel/login";
+$route['agent/login-check'] = "Agentpanel/loginCheck";
+$route['agent/dashboard'] = "Agentpanel/dashboard";
+$route['agent/users'] = "Agentpanel/users";
+$route['agent/create-user'] = "Agentpanel/createUser";
+$route['agent/toggle-user'] = "Agentpanel/toggleUser";
+$route['agent/wallet'] = "Agentpanel/wallet";
+$route['agent/transfer-points'] = "Agentpanel/transferPoints";
+$route['agent/bids'] = "Agentpanel/bids";
+$route['agent/results'] = "Agentpanel/results";
+$route['agent/logout'] = "Agentpanel/logout";

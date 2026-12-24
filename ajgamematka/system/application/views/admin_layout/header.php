@@ -364,6 +364,13 @@
 
                 <?php if ($this->session->userdata('admin_type') == 1) { ?>
                 <li>
+                    <a href="<?php echo base_url() . admin . '/agent-management'; ?>" class="waves-effect">
+                        <i style="font-size:20px;" class="bx bxs-user-badge"></i>
+                        <span>Agent Management</span>
+                    </a>
+                </li>
+
+                <li>
                     <a href="<?php echo base_url() . admin . '/users-querys'; ?>" class="waves-effect">
                         <i style="font-size:20px;" class="bx bxs-user-detail"></i>
                         <span>Users Query</span>
