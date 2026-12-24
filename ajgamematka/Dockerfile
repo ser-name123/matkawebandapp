@@ -16,8 +16,10 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/Allo
 WORKDIR /var/www/html
 COPY . /var/www/html
 
-# Ensure writable directories for uploads, captcha, and logs
-RUN mkdir -p /var/www/html/uploads /var/www/html/captcha_images /var/www/html/system/application/logs \
+# Remove legacy cPanel/aaPanel .user.ini (open_basedir) and log PHP errors to Render stderr
+RUN rm -f /var/www/html/.user.ini \
+    && echo "log_errors = On\nerror_log = /dev/stderr\nerror_reporting = E_ALL & ~E_DEPRECATED & ~E_NOTICE" > /usr/local/etc/php/conf.d/render.ini \
+    && mkdir -p /var/www/html/uploads /var/www/html/captcha_images /var/www/html/system/application/logs \
     && chown -R www-data:www-data /var/www/html/uploads /var/www/html/captcha_images /var/www/html/system/application/logs \
     && chmod -R 775 /var/www/html/uploads /var/www/html/captcha_images /var/www/html/system/application/logs
 
