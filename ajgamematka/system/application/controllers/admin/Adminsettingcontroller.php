@@ -34,30 +34,22 @@ class Adminsettingcontroller extends MY_AdminController {
 				}
 			}
 			
-			$admin_setting = $this->Adminamodel->getData($this->tb4);
-			if(count($admin_setting)>0)
-			{
-				foreach($admin_setting as $rs)
-				{
-					$this->data['bank_id']=$rs->id;
-					$this->data['ac_holder_name']=$rs->ac_holder_name;
-					$this->data['account_number']=$rs->account_number;
-					$this->data['ifsc_code']=$rs->ifsc_code;
-					$this->data['upi_payment_id']=$rs->upi_payment_id;
-					$this->data['google_upi_payment_id']=$rs->google_upi_payment_id;
-					$this->data['phonepay_upi_payment_id']=$rs->phonepay_upi_payment_id;
-				}
+			$bank_row = $this->db->order_by('id', 'ASC')->limit(1)->get($this->tb4)->row();
+			if ($bank_row) {
+				$this->data['bank_id'] = $bank_row->id;
+				$this->data['ac_holder_name'] = $bank_row->ac_holder_name;
+				$this->data['account_number'] = $bank_row->account_number;
+				$this->data['ifsc_code'] = $bank_row->ifsc_code;
+				$this->data['upi_payment_id'] = $bank_row->upi_payment_id;
+				$this->data['google_upi_payment_id'] = $bank_row->google_upi_payment_id;
+				$this->data['phonepay_upi_payment_id'] = $bank_row->phonepay_upi_payment_id;
 			}
 			
-			$admin_setting = $this->Adminamodel->getData($this->tb25);
-			if(count($admin_setting)>0)
-			{
-				foreach($admin_setting as $rs)
-				{
-					$this->data['app_link_id']=$rs->id;
-					$this->data['app_link']=$rs->app_link;
-					$this->data['content']=$rs->content;
-				}
+			$link_row = $this->db->order_by('id', 'ASC')->limit(1)->get($this->tb25)->row();
+			if ($link_row) {
+				$this->data['app_link_id'] = $link_row->id;
+				$this->data['app_link'] = $link_row->app_link;
+				$this->data['content'] = $link_row->content;
 			}
 			
 			$admin_fix_values = $this->Adminamodel->getData($this->tb15);
