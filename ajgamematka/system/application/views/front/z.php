@@ -11,8 +11,8 @@ date_default_timezone_set("Asia/Calcutta");
 $conn = mysqli_init();
 if (getenv('DB_SSL') === 'true') {
     mysqli_options($conn, MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, false);
-    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
-    mysqli_real_connect($conn, $servername, $username, $password, $db, $db_port, NULL, MYSQLI_CLIENT_SSL);
+    mysqli_ssl_set($conn, NULL, NULL, NULL, '/etc/ssl/certs', NULL);
+    mysqli_real_connect($conn, $servername, $username, $password, $db, $db_port, NULL, MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT);
 } else {
     mysqli_real_connect($conn, $servername, $username, $password, $db, $db_port);
 }

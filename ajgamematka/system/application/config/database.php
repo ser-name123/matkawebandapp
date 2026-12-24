@@ -89,7 +89,7 @@ $db['default'] = array(
 	'char_set' => 'utf8',
 	'dbcollat' => 'utf8_general_ci',
 	'swap_pre' => '',
-	'encrypt' => (getenv('DB_SSL') === 'true') ? array('ssl_verify' => FALSE) : FALSE,
+	'encrypt' => (getenv('DB_SSL') === 'true') ? array('ssl_verify' => FALSE, 'ssl_capath' => '/etc/ssl/certs') : FALSE,
 	'compress' => FALSE,
 	'stricton' => FALSE,
 	'failover' => array(),
