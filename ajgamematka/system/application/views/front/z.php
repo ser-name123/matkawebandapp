@@ -383,7 +383,7 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
                    
                     <div class="dia-banner-btn d-flex">
 						<div class="dia-abt-btn right-btn d-inline-block">
-                            <a href="app/krishna.apk" download><img src="<?php echo base_url(); ?>assets/img/android_icon.png" alt="Download Krishna Android App"></a>
+                            <a href="<?php echo base_url('app/krishna.apk'); ?>?v=2" download="Krishna.apk"><img src="<?php echo base_url(); ?>assets/img/android_icon.png" alt="Download Krishna Android App"></a>
                         </div>
                     </div>
                 </div>
@@ -425,7 +425,7 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
                                 
                                 <div class="dia-service-btn">
                                     <div class="dia-service-more text-center float-left">
-                                        <a href="app/krishna.apk" download>Download Krishna App</a>
+                                        <a href="<?php echo base_url('app/krishna.apk'); ?>?v=2" download="Krishna.apk">Download Krishna App</a>
                                     </div>
                                     <div class="dia-service-review float-right">
                                         <div class="dia-service-rate ul-li">
@@ -775,7 +775,7 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
             </div>
         </div>
         <div class="service_read_more text-center">
-            <a href="#dia-banner">Want to download this app? </a>
+            <a href="<?php echo base_url('app/krishna.apk'); ?>?v=2" download="Krishna.apk">Download Krishna App Now</a>
         </div>
     </div>    
 </section>
