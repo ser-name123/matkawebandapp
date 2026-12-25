@@ -1,78 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="10dp"
-    app:cardBackgroundColor="@color/cardColor"
-    app:cardCornerRadius="5dp"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="12dp"
     app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="13dp">
 
-        <TextView
-            android:id="@+id/sing_win_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Title text (Subtext)"
-            android:fontFamily="@font/poppins_semibold"
-            android:textAllCaps="true"
-            android:textColor="@color/black"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/sing_digitvalue"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="10 Points"
-            android:textColor="@color/mainColor"
-            android:fontFamily="@font/poppins_semibold"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <RelativeLayout
+        <!-- Top Row: Game Name + WON / LOST / PENDING Badge -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/sing_win_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/poppins_semibold"
+                android:maxLines="1"
+                android:text="KARNATAKA DAY (SINGLE DIGIT)"
+                android:textAllCaps="true"
+                android:textColor="#0F2942"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/sing_bid_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_badge_pending"
+                android:fontFamily="@font/poppins_semibold"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="PENDING"
+                android:textColor="#B45309"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:ignore="SmallSp" />
+        </LinearLayout>
+
+        <!-- Middle Row: Digit Played + Session + Bid Amount -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sing_digitvalue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="Digit: 8"
+                    android:textColor="#0D9488"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sing_sessionstatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:fontFamily="@font/poppins_light"
+                    android:text="Session: Close"
+                    android:textColor="#475569"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/sing_points"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
                 android:background="@drawable/payment_back"
-                android:paddingStart="5dp"
-                android:paddingEnd="5dp"
-                android:text="@string/_20"
-                android:textColor="@color/mainColor"
                 android:fontFamily="@font/poppins_semibold"
-                android:textSize="11sp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:text="Bid: ₹ 100"
+                android:textColor="#0F2942"
+                android:textSize="12sp"
                 android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Result & Win Strip -->
+        <LinearLayout
+            android:id="@+id/sing_result_strip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#F8FAFC"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
 
             <TextView
-                android:id="@+id/sing_sessionstatus"
+                android:id="@+id/sing_result_number"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="Result: 679-28-350"
+                android:textColor="#334155"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/sing_win_amount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:text="@string/change"
+                android:layout_marginStart="8dp"
                 android:fontFamily="@font/poppins_semibold"
-                android:textColor="@color/mainColor"
-                android:textSize="12sp" />
+                android:text="Won +₹ 1000"
+                android:textColor="#15803D"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
 
-        </RelativeLayout>
-
+        <!-- Bottom Row: Date/Time -->
         <TextView
             android:id="@+id/sing_datetime"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/poppins_light"
             android:text="@string/dummy_full_date"
-            android:fontFamily="@font/poppins_semibold"
-            android:textColor="@color/mainColor"
-            android:textSize="11sp" />
+            android:textColor="#94A3B8"
+            android:textSize="11sp"
+            tools:ignore="SmallSp" />
 
     </LinearLayout>
 

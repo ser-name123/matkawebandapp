@@ -2529,7 +2529,7 @@ class Apicontroller extends MY_ApiController
 
 			$user_id = $this->getUserIdFromToken($unique_token);
 
-			$select = "game_name,pana,session,digits,closedigits,points,bid_tx_id,
+			$select = "game_id,game_name,pana,session,digits,closedigits,points,bid_tx_id,pay_status,bid_date as raw_bid_date,
 			date_format(insert_date,'%d %b %Y %r') as bid_date";
 			$by = 'bid_id';
 			$type = 'desc';
@@ -2546,6 +2546,91 @@ class Apicontroller extends MY_ApiController
 			$result = $this->Frontamodel->get_data_select_type($this->tb18, $where, $select, $by, $type);
 
 			if (count($result) > 0) {
+				// Preload declared results for all (game_id, raw_bid_date) in this result set
+				$game_ids = array();
+				$dates = array();
+				$win_tx_ids = array();
+				foreach ($result as $row) {
+					if (!empty($row->game_id)) $game_ids[$row->game_id] = $row->game_id;
+					if (!empty($row->raw_bid_date)) $dates[$row->raw_bid_date] = $row->raw_bid_date;
+					if ((int)$row->pay_status === 1 && !empty($row->bid_tx_id)) {
+						$win_tx_ids[] = $row->bid_tx_id;
+					}
+				}
+
+				$res_map = array();
+				if (!empty($game_ids) && !empty($dates)) {
+					$res_rows = $this->db
+						->where_in('game_id', array_values($game_ids))
+						->where_in('result_date', array_values($dates))
+						->get($this->tb21)
+						->result();
+					foreach ($res_rows as $rr) {
+						$res_map[$rr->game_id . '_' . $rr->result_date] = $rr;
+					}
+				}
+
+				$win_map = array();
+				if (!empty($win_tx_ids)) {
+					$win_rows = $this->db
+						->select('bid_tx_id, amount')
+						->where('user_id', $user_id)
+						->where('amount_status', 8)
+						->where_in('bid_tx_id', $win_tx_ids)
+						->get($this->tb14)
+						->result();
+					foreach ($win_rows as $wr) {
+						$win_map[$wr->bid_tx_id] = (string)$wr->amount;
+					}
+				}
+
+				foreach ($result as $row) {
+					$key = $row->game_id . '_' . $row->raw_bid_date;
+					$rr = isset($res_map[$key]) ? $res_map[$key] : null;
+					$open_dec = ($rr && (int)$rr->open_decleare_status === 1 && strlen(trim($rr->open_number)) === 3);
+					$close_dec = ($rr && (int)$rr->close_decleare_status === 1 && strlen(trim($rr->close_number)) === 3);
+
+					// Format declared result string (e.g. 679-28-350 or 679-2*-***)
+					$open_str = '***';
+					$open_ank = '*';
+					$close_str = '***';
+					$close_ank = '*';
+					if ($open_dec) {
+						$on = trim($rr->open_number);
+						$open_str = $on;
+						$open_ank = (string)(((int)$on[0] + (int)$on[1] + (int)$on[2]) % 10);
+					}
+					if ($close_dec) {
+						$cn = trim($rr->close_number);
+						$close_str = $cn;
+						$close_ank = (string)(((int)$cn[0] + (int)$cn[1] + (int)$cn[2]) % 10);
+					}
+					if ($open_dec || $close_dec) {
+						$row->result_number = $open_str . '-' . $open_ank . $close_ank . '-' . $close_str;
+					} else {
+						$row->result_number = 'Waiting for Result';
+					}
+
+					// Determine Won / Lost / Pending
+					if ((int)$row->pay_status === 1) {
+						$row->bid_status = 'Won';
+						$row->win_amount = isset($win_map[$row->bid_tx_id]) ? $win_map[$row->bid_tx_id] : '';
+					} else {
+						$sess = strtolower(trim((string)$row->session));
+						$pana_l = strtolower(trim((string)$row->pana));
+						$is_jodi_or_sangam = (strpos($pana_l, 'jodi') !== false || strpos($pana_l, 'sangam') !== false);
+						$is_declared = false;
+						if ($is_jodi_or_sangam || $sess === 'close' || $sess === '') {
+							$is_declared = $close_dec;
+						} elseif ($sess === 'open') {
+							$is_declared = $open_dec;
+						}
+						$row->bid_status = $is_declared ? 'Lost' : 'Pending';
+						$row->win_amount = '';
+					}
+					unset($row->raw_bid_date);
+				}
+
 				$data_json['bid_data'] = $result;
 				$data_json['msg'] = 'Bid History Data Available';
 				$data_json['status'] = true;

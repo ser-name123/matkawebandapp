@@ -194,35 +194,20 @@ class BidSmayaChakar : AppCompatActivity() {
                                 gameObject = gamerateArrayObject[i] as JsonObject
                                 i++
 
-                                val gamename = gameObject.get("game_name").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-                                val pana = gameObject.get("pana").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-                                val bid_date = gameObject.get("bid_date").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-
-                                val points = gameObject.get("points").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-                                val sessiontype = gameObject.get("session").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-                                val ondigit = gameObject.get("digits").toString().replace(
-                                    "\"",
-                                    ""
-                                )
-                                val closedigit = gameObject.get("closedigits").toString().replace(
-                                    "\"",
-                                    ""
-                                )
+                                val safeStr: (String) -> String = { key ->
+                                    val el = gameObject.get(key)
+                                    if (el == null || el.isJsonNull) "" else el.asString
+                                }
+                                val gamename = safeStr("game_name")
+                                val pana = safeStr("pana")
+                                val bid_date = safeStr("bid_date")
+                                val points = safeStr("points")
+                                val sessiontype = safeStr("session")
+                                val ondigit = safeStr("digits")
+                                val closedigit = safeStr("closedigits")
+                                val bidStatus = safeStr("bid_status")
+                                val winAmount = safeStr("win_amount")
+                                val resultNumber = safeStr("result_number")
                                 Adapterarrylist.add(
                                     bidHistoryHolder(
                                         gamename,
@@ -231,7 +216,10 @@ class BidSmayaChakar : AppCompatActivity() {
                                         points,
                                         sessiontype,
                                         ondigit,
-                                        closedigit
+                                        closedigit,
+                                        bidStatus,
+                                        winAmount,
+                                        resultNumber
                                     )
                                 )
 
