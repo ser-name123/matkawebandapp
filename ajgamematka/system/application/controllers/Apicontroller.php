@@ -2748,7 +2748,7 @@ class Apicontroller extends MY_ApiController
 				)
 			);
 			$columns = "amount,transaction_type,transaction_note,amount_status,tx_request_number,
-			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits";
+			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits,points";
 			$result = $this->Frontamodel->get_joins_where_desc($this->tb14, $columns, $joins, $where, $by);
 
 			//echo "<pre>";print_r($result);die;
@@ -3516,7 +3516,7 @@ class Apicontroller extends MY_ApiController
 				)
 			);
 			$columns = "amount,transaction_type,transaction_note,amount_status,tx_request_number,
-			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits";
+			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits,points";
 			$result = $this->Frontamodel->get_joins_where_desc($this->tb14, $columns, $joins, $where, $by);
 
 
@@ -4834,7 +4834,7 @@ class Apicontroller extends MY_ApiController
 				)
 			);
 			$columns = "amount,transaction_type,transaction_note,amount_status,tx_request_number,
-			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits";
+			date_format(" . $this->tb14 . ".insert_date,'%d %M %y %h:%i') as wining_date,game_name,pana,session,digits,closedigits,points";
 			$result = $this->Frontamodel->get_joins_where_desc($this->tb14, $columns, $joins, $where, $by);
 
 			//$result = $this->Frontamodel->get_data_select_type($this->tb14,$where,$select,$by,$type);

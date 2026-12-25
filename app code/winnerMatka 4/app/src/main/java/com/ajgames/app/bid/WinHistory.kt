@@ -167,38 +167,22 @@ class WinHistory : AppCompatActivity() {
                         while (i < gamerateArrayObject.size()) {
                             gameObject = gamerateArrayObject[i] as JsonObject
                             i++
-                            val amountwon = gameObject.get("amount").toString().replace(
-                                "\"", ""
-                            )
-                            val transaction_type =
-                                gameObject.get("transaction_type").toString().replace(
-                                    "\"", ""
-                                )
-                            val pana_type = gameObject.get("pana").toString().replace(
-                                "\"", ""
-                            )
-                            val session_type = gameObject.get("session").toString().replace(
-                                "\"", ""
-                            )
-                            val transaction_note =
-                                gameObject.get("transaction_note").toString().replace(
-                                    "\"", ""
-                                )
-
-                            val Game_name = gameObject.get("game_name").toString().replace(
-                                "\"", ""
-                            )
-
-                            val amount_status = gameObject.get("amount_status").toString().replace(
-                                "\"", ""
-                            )
-                            val tx_request_number =
-                                gameObject.get("tx_request_number").toString().replace(
-                                    "\"", ""
-                                )
-                            val wining_date = gameObject.get("wining_date").toString().replace(
-                                "\"", ""
-                            )
+                            val safeStr: (String) -> String = { key ->
+                                val el = gameObject.get(key)
+                                if (el == null || el.isJsonNull) "" else el.asString
+                            }
+                            val amountwon = safeStr("amount")
+                            val transaction_type = safeStr("transaction_type")
+                            val pana_type = safeStr("pana")
+                            val session_type = safeStr("session")
+                            val transaction_note = safeStr("transaction_note")
+                            val Game_name = safeStr("game_name")
+                            val amount_status = safeStr("amount_status")
+                            val tx_request_number = safeStr("tx_request_number")
+                            val wining_date = safeStr("wining_date")
+                            val digits = safeStr("digits")
+                            val closedigits = safeStr("closedigits")
+                            val bidPoints = safeStr("points")
                             Adapterarrylist.add(
                                 WinHistoryHolder(
                                     pana_type,
@@ -209,7 +193,10 @@ class WinHistory : AppCompatActivity() {
                                     wining_date,
                                     tx_request_number,
                                     Game_name,
-                                    session_type
+                                    session_type,
+                                    digits,
+                                    closedigits,
+                                    bidPoints
                                 )
                             )
                         }

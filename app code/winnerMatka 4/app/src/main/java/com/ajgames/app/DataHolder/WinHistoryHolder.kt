@@ -9,6 +9,8 @@ data class WinHistoryHolder(
     var wining_date: String,
     var tx_request_number: String,
     var gamename: String,
-    var sessiontype: String
+    var sessiontype: String,
+    var digits: String = "",
+    var closedigits: String = "",
+    var bid_points: String = ""
 )
-

@@ -11,8 +11,8 @@ android {
         applicationId "com.ajgames.app"
         minSdkVersion 22
         targetSdkVersion 35
-        versionCode 3
-        versionName "1.2.0"
+        versionCode 4
+        versionName "1.2.1"
         multiDexEnabled true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
