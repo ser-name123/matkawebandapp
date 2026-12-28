@@ -3364,10 +3364,10 @@ jQuery(function ($) {
 				$(".close_panna_area").show();
 			}
 
-			$("#open_div_msg").html('<label>&nbsp;</label><button type="button" class="btn btn-primary waves-light mr-1" id="openSaveBtn" name="openSaveBtn" onclick="OpenSaveData();">Save</button><button type="button" class="btn btn-warning waves-light mr-1 display_none"  onclick="OpenResultWinner();" id="winner_btn">Show Winner</button><button type="button" class="btn btn-primary waves-light mr-1 display_none" id="openDecBtn" name="openDecBtn" onclick="decleareOpenResult();">Declare</button>');
+			$("#open_div_msg").html('<label>&nbsp;</label><button type="button" class="btn btn-primary waves-light mr-1" id="openSaveBtn" name="openSaveBtn" disabled style="opacity:0.55;cursor:not-allowed;">Save</button><button type="button" class="btn btn-warning waves-light mr-1 display_none"  onclick="OpenResultWinner();" id="winner_btn">Show Winner</button><button type="button" class="btn btn-primary waves-light mr-1 display_none" id="openDecBtn" name="openDecBtn" onclick="decleareOpenResult();">Declare</button>');
 
 
-			$("#close_div_msg").html('<label>&nbsp;</label><button type="button"  class="btn btn-primary waves-light mr-1" id="closeSaveBtn" name="closeSaveBtn" onclick="closeSaveData();" >Save</button><button type="button" class="btn btn-warning waves-light mr-1 display_none"  onclick="CloseResultWinner();" id="winner_close_btn">Show Winner</button><button type="button" class="btn btn-primary waves-light mr-1 display_none" id="closeDecBtn" name="closeDecBtn" onclick="decleareCloseResult();">Declare</button>');
+			$("#close_div_msg").html('<label>&nbsp;</label><button type="button"  class="btn btn-primary waves-light mr-1" id="closeSaveBtn" name="closeSaveBtn" disabled style="opacity:0.55;cursor:not-allowed;">Save</button><button type="button" class="btn btn-warning waves-light mr-1 display_none"  onclick="CloseResultWinner();" id="winner_close_btn">Show Winner</button><button type="button" class="btn btn-primary waves-light mr-1 display_none" id="closeDecBtn" name="closeDecBtn" onclick="decleareCloseResult();">Declare</button>');
 
 			$.ajax({
 				type: "POST",
@@ -3379,11 +3379,11 @@ jQuery(function ($) {
 				success: function (data) {
 					if (data.status == 'success') {
 						$("#result_div").removeClass('display_none');
-						$("#open_number").val(data.open_number);
-						$("#close_number").val(data.close_number);
+						$("#open_number").val(data.open_number).prop('disabled', true);
+						$("#close_number").val(data.close_number).prop('disabled', true);
 						$(".select2").select2();
-						$("#open_result").val(data.open_result);
-						$("#close_result").val(data.close_result);
+						$("#open_result").val(data.open_result).prop('disabled', true);
+						$("#close_result").val(data.close_result).prop('disabled', true);
 						$("#id").val(data.id);
 
 						if (data.open_result != '') {

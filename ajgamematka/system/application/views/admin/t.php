@@ -135,7 +135,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                                             <div class="form-group col-md-4">
                                                 <label>Panna</label>
                                                 <select class="form-control getDigitOpenResult select2"
-                                                    name="open_number" id="open_number" data-placeholder="Select panna">
+                                                    name="open_number" id="open_number" data-placeholder="Select panna" disabled>
                                                     <option></option>
                                                     <?php for ($p = 0; $p < count($panna_arr); $p++) { ?>
                                                     <option value="<?php echo $panna_arr[$p]; ?>">
@@ -150,7 +150,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                                             <div class="form-group col-md-4">
                                                 <label>Digit</label>
                                                 <input class="form-control" type="number" name="open_result"
-                                                    id="open_result" readonly>
+                                                    id="open_result" readonly disabled>
                                             </div>
 
                                             <div class="form-group col-md-4" id="open_div_msg"
@@ -161,8 +161,8 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
 
                                                 <div><label></label><button type="button"
                                                         class="btn btn-primary waves-light m-t-10" id="openSaveBtn"
-                                                        name="openSaveBtn" onclick="OpenSaveStarlineGameData();"
-                                                        style="padding:0px;margin-right: 5px;font-size: 12px;display: flex;">Save</button>
+                                                        name="openSaveBtn" disabled
+                                                        style="padding:0px;margin-right: 5px;font-size: 12px;display: flex;opacity: 0.55;cursor: not-allowed;">Save</button>
                                                 </div>
                                                 <div><button type="button"
                                                         class="btn btn-warning waves-light mr-1 display_none"
@@ -192,7 +192,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                                                 <label>Panna:</label>
                                                 <select class="form-control select2 getDigitCloseResult"
                                                     name="close_number" id="close_number"
-                                                    data-placeholder="Select panna">
+                                                    data-placeholder="Select panna" disabled>
                                                     <option></option>
                                                     <?php for ($p = 0; $p < count($panna_arr); $p++) { ?>
                                                     <option value="<?php echo $panna_arr[$p]; ?>">
@@ -209,14 +209,14 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                                             <div class="form-group col-md-4">
                                                 <label>Digit</label>
                                                 <input class="form-control" type="number" name="close_result"
-                                                    id="close_result">
+                                                    id="close_result" readonly disabled>
                                             </div>
 
                                             <div class="form-group col-md-4" id="close_div_msg">
                                                 <label>&nbsp;</label>
                                                 <button type="button" class="btn btn-primary waves-light mr-1"
-                                                    id="closeSaveBtn" name="closeSaveBtn" onclick="closeSaveData();"
-                                                    readonly>Save</button>
+                                                    id="closeSaveBtn" name="closeSaveBtn" disabled
+                                                    style="opacity: 0.55;cursor: not-allowed;">Save</button>
 
                                                 <button type="button"
                                                     class="btn btn-primary waves-light mr-1 display_none"
