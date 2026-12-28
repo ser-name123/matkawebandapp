@@ -247,18 +247,33 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .dia-section-title h2, .eight-section-title h2 { color: var(--krishna-navy) !important; }
         .eight-section-title h2 span, .dia-section-title h2 b { color: var(--krishna-teal) !important; }
         .eight-section-title .eg-title-tag { color: var(--krishna-navy) !important; }
-        .dia-service-more a {
-            display: inline-block;
-            padding: 14px 32px;
-            border-radius: 50px;
-            font-weight: 700;
+        .dia-service-section .dia-service-btn .dia-service-more {
+            width: auto !important;
+            height: auto !important;
+            line-height: normal !important;
+            background: transparent !important;
+            border-radius: 50px !important;
+            overflow: visible !important;
+        }
+        .dia-service-section .dia-service-btn .dia-service-more:before {
+            display: none !important;
+        }
+        .dia-service-section .dia-service-btn .dia-service-more a {
+            display: inline-block !important;
+            width: auto !important;
+            padding: 14px 32px !important;
+            line-height: 1.3 !important;
+            white-space: nowrap;
+            border-radius: 50px !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
             background: linear-gradient(135deg, #0F2942 0%, #0D9488 100%) !important;
             color: #ffffff !important;
-            border: 1px solid var(--krishna-gold-deep);
-            box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
-            transition: all 0.25s ease;
+            border: 2px solid var(--krishna-gold-deep) !important;
+            box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25) !important;
+            transition: all 0.25s ease !important;
         }
-        .dia-service-more a:hover {
+        .dia-service-section .dia-service-btn .dia-service-more a:hover {
             background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%) !important;
             color: #081829 !important;
             transform: translateY(-2px);
