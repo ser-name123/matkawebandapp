@@ -712,6 +712,7 @@ class Usercontroller extends MY_AdminController {
 	{
 		$user_id = trim($this->input->post('user_id'));
 		$user_amount = trim($this->input->post('user_amount'));
+		if (!$this->requireWalletOtp('Add Balance', $user_id, $user_amount)) return;
 		
 		$where = array('user_id'=>$user_id);
 		$result = $this->Adminamodel->get_data_row($this->tb3,$where);
@@ -743,6 +744,7 @@ class Usercontroller extends MY_AdminController {
 	{
 		$user_id = trim($this->input->post('user_id'));
 		$user_amount = trim($this->input->post('amount'));
+		if (!$this->requireWalletOtp('Withdraw Balance', $user_id, $user_amount)) return;
 		
 		$where = array('user_id'=>$user_id);
 		$result = $this->Adminamodel->get_data_row($this->tb3,$where);
@@ -950,6 +952,91 @@ class Usercontroller extends MY_AdminController {
 		$this->session->unset_userdata('fund_otp_attempts');
 		$this->session->unset_userdata('fund_otp_req_id');
 		$this->session->unset_userdata('fund_otp_action');
+		return true;
+	}
+
+	/**
+	 * Enforce 6-digit Email OTP (sent to kalallalit369@gmail.com) before Admin Add/Withdraw User Wallet Balance
+	 */
+	private function requireWalletOtp($actionLabel, $targetUserId, $amount)
+	{
+		$enteredOtp = trim((string)$this->input->post('wallet_otp'));
+		$otpEmail = 'kalallalit369@gmail.com';
+		$uidStr = (string)$targetUserId;
+		$amtStr = (string)$amount;
+
+		if ($enteredOtp === '') {
+			$u = $this->db->select('user_name, mobile')->where('user_id', $targetUserId)->get($this->tb3)->row();
+			$userLabel = $u ? ($u->user_name . ' (' . $u->mobile . ')') : ('User #' . $uidStr);
+
+			$otp = (string)random_int(100000, 999999);
+			$this->session->set_userdata('wallet_otp_code', $otp);
+			$this->session->set_userdata('wallet_otp_exp', time() + 300);
+			$this->session->set_userdata('wallet_otp_attempts', 0);
+			$this->session->set_userdata('wallet_otp_uid', $uidStr);
+			$this->session->set_userdata('wallet_otp_amt', $amtStr);
+			$this->session->set_userdata('wallet_otp_action', $actionLabel);
+
+			$this->load->library('phpmailer_lib');
+			$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'Unknown';
+			$time = date('d M Y, h:i:s A');
+			$msg = '
+				<p style="margin:0 0 12px;">Hello <strong>Admin</strong>,</p>
+				<p style="margin:0 0 12px;">Confirmation OTP to <strong>' . htmlspecialchars($actionLabel) . ' ₹' . htmlspecialchars($amtStr) . '</strong> for <strong>' . htmlspecialchars($userLabel) . '</strong>:</p>
+				<div style="text-align:center;margin:20px 0;">
+					<span style="display:inline-block;background:#081829;color:#F5C542;font-size:30px;font-weight:800;letter-spacing:8px;padding:14px 28px;border-radius:10px;border:2px solid #D4AF37;">' . $otp . '</span>
+				</div>
+				<p style="margin:0 0 8px;font-size:13px;color:#475569;">This OTP is valid for <strong>5 minutes</strong>. Do not share with anyone.</p>
+				<p style="margin:0;font-size:12px;color:#64748B;">Time: ' . $time . ' IST | IP: ' . htmlspecialchars($ip) . '</p>
+			';
+
+			if ($this->phpmailer_lib->sendMail($otpEmail, 'Wallet ' . $actionLabel . ' OTP (₹' . $amtStr . ') - Krishna Admin', $msg)) {
+				echo json_encode(array(
+					'status' => 'otp_required',
+					'msg' => '6-digit OTP sent to kal***@gmail.com to ' . strtolower($actionLabel) . ' ₹' . $amtStr . ' for ' . $userLabel . '.'
+				));
+			} else {
+				echo json_encode(array(
+					'status' => 'error',
+					'msg' => $this->volanlib->error('Failed to send verification OTP email. Please try again.')
+				));
+			}
+			return false;
+		}
+
+		$savedOtp = (string)$this->session->userdata('wallet_otp_code');
+		$exp = (int)$this->session->userdata('wallet_otp_exp');
+		$attempts = (int)$this->session->userdata('wallet_otp_attempts');
+		$savedUid = (string)$this->session->userdata('wallet_otp_uid');
+		$savedAmt = (string)$this->session->userdata('wallet_otp_amt');
+		$savedAction = (string)$this->session->userdata('wallet_otp_action');
+
+		if ($savedOtp === '' || time() > $exp) {
+			$this->session->unset_userdata('wallet_otp_code');
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'OTP expired. Please click Resend OTP.'));
+			return false;
+		}
+		if ($attempts >= 5) {
+			$this->session->unset_userdata('wallet_otp_code');
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'Too many invalid attempts. Please click Resend OTP.'));
+			return false;
+		}
+		if ($savedUid !== $uidStr || $savedAmt !== $amtStr || $savedAction !== $actionLabel) {
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'OTP does not match this user/amount. Please resend OTP.'));
+			return false;
+		}
+		if (!hash_equals($savedOtp, $enteredOtp)) {
+			$this->session->set_userdata('wallet_otp_attempts', $attempts + 1);
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'Invalid OTP. Please check your email and try again.'));
+			return false;
+		}
+
+		$this->session->unset_userdata('wallet_otp_code');
+		$this->session->unset_userdata('wallet_otp_exp');
+		$this->session->unset_userdata('wallet_otp_attempts');
+		$this->session->unset_userdata('wallet_otp_uid');
+		$this->session->unset_userdata('wallet_otp_amt');
+		$this->session->unset_userdata('wallet_otp_action');
 		return true;
 	}
 }

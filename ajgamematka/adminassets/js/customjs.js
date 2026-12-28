@@ -2106,45 +2106,64 @@ jQuery(function ($) {
 		submitWithdrawRejectForm(this, '');
 	});
 
+	function submitAddFundForm(formEl, otpCode) {
+		var fd = new FormData(formEl);
+		if (otpCode) {
+			fd.append('wallet_otp', otpCode);
+			$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+			$("#fundOtpErr").hide().text("");
+		}
+		$("#submitAddBtn").attr("disabled", true).html(otpCode ? "Verifying.." : "Sending OTP..");
+		$.ajax({
+			url: base_url + 'add-balance-user-wallet',
+			type: 'POST',
+			data: fd,
+			processData: false,
+			contentType: false,
+			dataType: "json",
+			success: function (data) {
+				$("#submitAddBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (data.status == "otp_required") {
+					pendingFundOtpAction = { type: 'add_fund_view', form: formEl };
+					$('#addFundModel').modal('hide');
+					$('#fundOtpTitle').text('Verify OTP — Add User Balance');
+					$('#fundOtpInfo').text(data.msg);
+					$('#fund_otp_input').val('');
+					$('#fundOtpErr').hide();
+					$('#fundOtpModal').modal('show');
+					setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+				} else if (data.status == "otp_error") {
+					$('#fundOtpErr').text(data.msg).show();
+				} else if (data.status == "success") {
+					pendingFundOtpAction = null;
+					$('#fundOtpModal').modal('hide');
+					$('#alert_msg').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
+					location.reload();
+				} else {
+					$('#fundOtpModal').modal('hide');
+					$("#alert_msg").html(data.msg).fadeIn('slow').delay(2500).fadeOut('slow');
+				}
+			},
+			error: function (jqXHR, exception) {
+				var msg = valid.ajaxError(jqXHR, exception);
+				$("#submitAddBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (otpCode) $('#fundOtpErr').text(msg).show();
+				else $("#alert_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
+			}
+		});
+	}
+	window.submitAddFundForm = submitAddFundForm;
+
 	$(document).on('submit', '#addFundFrm', function (e) {
+		e.preventDefault();
 		var amount = $('#user_amount').val();
 		if (amount == '') {
 			$("#alert_msg").html(valid.error('Please enter amount')).fadeIn('slow').delay(2500).fadeOut('slow');
 		} else {
-			$("#submitAddBtn").attr("disabled", true);
-			var changeBtn = $("#submitAddBtn").html();
-			$("#submitAddBtn").html("Submitting..");
-			$.ajax({
-				url: base_url + 'add-balance-user-wallet',
-				type: 'POST',
-				data: new FormData(this),
-				processData: false,
-				contentType: false,
-				dataType: "json",
-				success: function (data) {
-					if (data.status == "success") {
-						$('#alert_msg').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
-						location.reload();
-						window.setTimeout(function () {
-							$('#addFundModel').modal('hide')
-						}, 1000);
-					} else {
-						$("#alert_msg").html(data.msg);
-						$("#alert_msg").fadeIn('slow').delay(2500).fadeOut('slow');
-						$("#submitAddBtn").attr("disabled", false);
-						$("#submitAddBtn").html(changeBtn);
-					}
-
-				},
-				error: function (jqXHR, exception) {
-					var msg = valid.ajaxError(jqXHR, exception);
-					$("#alert_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
-					$("#submitAddBtn").attr("disabled", false);
-					$("#submitAddBtn").html(changeBtn);
-				}
-			});
+			submitAddFundForm(this, '');
 		}
-		e.preventDefault();
 	});
 
 
@@ -2188,44 +2207,64 @@ jQuery(function ($) {
 		e.preventDefault();
 	});
 
+	function submitWithdrawFundForm(formEl, otpCode) {
+		var fd = new FormData(formEl);
+		if (otpCode) {
+			fd.append('wallet_otp', otpCode);
+			$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+			$("#fundOtpErr").hide().text("");
+		}
+		$("#submitWithdrawBtn").attr("disabled", true).html(otpCode ? "Verifying.." : "Sending OTP..");
+		$.ajax({
+			url: base_url + 'withdraw-balance-user-wallet',
+			type: 'POST',
+			data: fd,
+			processData: false,
+			contentType: false,
+			dataType: "json",
+			success: function (data) {
+				$("#submitWithdrawBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (data.status == "otp_required") {
+					pendingFundOtpAction = { type: 'withdraw_fund_view', form: formEl };
+					$('#withdrawFundModel').modal('hide');
+					$('#fundOtpTitle').text('Verify OTP — Withdraw User Balance');
+					$('#fundOtpInfo').text(data.msg);
+					$('#fund_otp_input').val('');
+					$('#fundOtpErr').hide();
+					$('#fundOtpModal').modal('show');
+					setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+				} else if (data.status == "otp_error") {
+					$('#fundOtpErr').text(data.msg).show();
+				} else if (data.status == "success") {
+					pendingFundOtpAction = null;
+					$('#fundOtpModal').modal('hide');
+					$('#error_msg').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
+					location.reload();
+				} else {
+					$('#fundOtpModal').modal('hide');
+					$("#error_msg").html(data.msg).fadeIn('slow').delay(2500).fadeOut('slow');
+				}
+			},
+			error: function (jqXHR, exception) {
+				var msg = valid.ajaxError(jqXHR, exception);
+				$("#submitWithdrawBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (otpCode) $('#fundOtpErr').text(msg).show();
+				else $("#error_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
+			}
+		});
+	}
+	window.submitWithdrawFundForm = submitWithdrawFundForm;
+
 	$(document).on('submit', '#withdrawFundFrm', function (e) {
+		e.preventDefault();
 		var amount = $('#amount').val();
 		if (amount == '') {
 			$("#error_msg").html(valid.error('Please enter amount')).fadeIn('slow').delay(2500).fadeOut('slow');
 		} else {
-			$("#submitWithdrawBtn").attr("disabled", true);
-			var changeBtn = $("#submitWithdrawBtn").html();
-			$("#submitWithdrawBtn").html("Submitting..");
-			$.ajax({
-				url: base_url + 'withdraw-balance-user-wallet',
-				type: 'POST',
-				data: new FormData(this),
-				processData: false,
-				contentType: false,
-				dataType: "json",
-				success: function (data) {
-					if (data.status == "success") {
-						$('#error_msg').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
-						location.reload();
-						window.setTimeout(function () {
-							$('#withdrawFundModel').modal('hide')
-						}, 1000);
-					} else {
-						$("#error_msg").html(data.msg);
-						$("#error_msg").fadeIn('slow').delay(2500).fadeOut('slow');
-						$("#submitWithdrawBtn").attr("disabled", false);
-						$("#submitWithdrawBtn").html(changeBtn);
-					}
-				},
-				error: function (jqXHR, exception) {
-					var msg = valid.ajaxError(jqXHR, exception);
-					$("#error_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
-					$("#submitWithdrawBtn").attr("disabled", false);
-					$("#submitWithdrawBtn").html(changeBtn);
-				}
-			});
+			submitWithdrawFundForm(this, '');
 		}
-		e.preventDefault();
 	});
 
 	$("#howToPlayFrm").submit(function (e) {
@@ -2698,44 +2737,62 @@ jQuery(function ($) {
 		e.preventDefault();
 	});
 
-	$(document).on('submit', '#paymentApprovalFrm', function (e) {
-
+	function submitPaymentApprovalForm(formEl, otpCode) {
+		var fd = new FormData(formEl);
+		if (otpCode) {
+			fd.append('wallet_otp', otpCode);
+			$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+			$("#fundOtpErr").hide().text("");
+		}
 		$('#paymentApprovalModel').modal('hide');
-		$("#submitBtn").attr("disabled", true);
-		var changeBtn = $("#submitBtn").html();
-		$("#submitBtn").html("Submitting..");
+		$("#submitBtn").attr("disabled", true).html(otpCode ? "Verifying.." : "Sending OTP..");
 		$.ajax({
 			url: base_url + 'add-balance-user-wallet',
 			type: 'POST',
-			data: new FormData(this),
+			data: fd,
 			processData: false,
 			contentType: false,
 			dataType: "json",
 			success: function (data) {
-				if (data.status == "success") {
+				$("#submitBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (data.status == "otp_required") {
+					pendingFundOtpAction = { type: 'add_fund_mgmt', form: formEl };
+					$('#fundOtpTitle').text('Verify OTP — Add User Balance');
+					$('#fundOtpInfo').text(data.msg);
+					$('#fund_otp_input').val('');
+					$('#fundOtpErr').hide();
+					$('#fundOtpModal').modal('show');
+					setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+				} else if (data.status == "otp_error") {
+					$('#fundOtpErr').text(data.msg).show();
+				} else if (data.status == "success") {
+					pendingFundOtpAction = null;
+					$('#fundOtpModal').modal('hide');
 					$('#error').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
 					$("#user_id").val('');
 					$("#user_amount").val('');
-					$('#balanceAddFrm')[0].reset();
-					$('#paymentApprovalFrm')[0].reset();
-
-
-
+					if ($('#balanceAddFrm').length) $('#balanceAddFrm')[0].reset();
+					if ($('#paymentApprovalFrm').length) $('#paymentApprovalFrm')[0].reset();
 				} else {
-					$("#error").html(data.msg);
-					$("#error").fadeIn('slow').delay(2500).fadeOut('slow');
+					$('#fundOtpModal').modal('hide');
+					$("#error").html(data.msg).fadeIn('slow').delay(2500).fadeOut('slow');
 				}
-				$("#submitBtn").attr("disabled", false);
-				$("#submitBtn").html(changeBtn);
 			},
 			error: function (jqXHR, exception) {
 				var msg = valid.ajaxError(jqXHR, exception);
-				$("#error").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
-				$("#submitBtn").attr("disabled", false);
-				$("#submitBtn").html(changeBtn);
+				$("#submitBtn").attr("disabled", false).html("Submit");
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (otpCode) $('#fundOtpErr').text(msg).show();
+				else $("#error").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
 			}
 		});
+	}
+	window.submitPaymentApprovalForm = submitPaymentApprovalForm;
+
+	$(document).on('submit', '#paymentApprovalFrm', function (e) {
 		e.preventDefault();
+		submitPaymentApprovalForm(this, '');
 	});
 
 
@@ -5982,6 +6039,12 @@ $(document).on('click', '#confirmFundOtpBtn', function () {
 		window.submitWithdrawApproveForm(pendingFundOtpAction.form, otp);
 	} else if (pendingFundOtpAction.type === 'withdraw_reject') {
 		window.submitWithdrawRejectForm(pendingFundOtpAction.form, otp);
+	} else if (pendingFundOtpAction.type === 'add_fund_view') {
+		window.submitAddFundForm(pendingFundOtpAction.form, otp);
+	} else if (pendingFundOtpAction.type === 'withdraw_fund_view') {
+		window.submitWithdrawFundForm(pendingFundOtpAction.form, otp);
+	} else if (pendingFundOtpAction.type === 'add_fund_mgmt') {
+		window.submitPaymentApprovalForm(pendingFundOtpAction.form, otp);
 	}
 });
 
@@ -6004,6 +6067,12 @@ $(document).on('click', '#resendFundOtpBtn', function () {
 		window.submitWithdrawApproveForm(pendingFundOtpAction.form, '');
 	} else if (pendingFundOtpAction.type === 'withdraw_reject') {
 		window.submitWithdrawRejectForm(pendingFundOtpAction.form, '');
+	} else if (pendingFundOtpAction.type === 'add_fund_view') {
+		window.submitAddFundForm(pendingFundOtpAction.form, '');
+	} else if (pendingFundOtpAction.type === 'withdraw_fund_view') {
+		window.submitWithdrawFundForm(pendingFundOtpAction.form, '');
+	} else if (pendingFundOtpAction.type === 'add_fund_mgmt') {
+		window.submitPaymentApprovalForm(pendingFundOtpAction.form, '');
 	}
 	setTimeout(function () { $btn.text('Resend OTP').css('pointer-events', 'auto'); }, 3000);
 });
