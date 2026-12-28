@@ -6,6 +6,8 @@ use PHPMailer\PHPMailer\Exception;
 
 class Phpmailer_lib
 {
+    public $lastError = '';
+
     public function __construct()
     {
     }
@@ -21,37 +23,17 @@ class Phpmailer_lib
 
     public function sendMail($to, $subject, $message)
     {
-        try {
-            $mail = $this->load();
+        $this->lastError = '';
+        $smtpUser = getenv('SMTP_USER') ?: 'matkakrishna94@gmail.com';
+        $smtpPass = getenv('SMTP_PASS') ?: 'edlxhiapmqebaibr';
+        $smtpHost = getenv('SMTP_HOST') ?: 'smtp.gmail.com';
 
-            $smtpUser = getenv('SMTP_USER') ?: 'matkakrishna94@gmail.com';
-            $smtpPass = getenv('SMTP_PASS') ?: 'edlxhiapmqebaibr';
+        $attempts = array(
+            array('port' => 465, 'secure' => 'ssl'),
+            array('port' => 587, 'secure' => 'tls')
+        );
 
-            $mail->isSMTP();
-            $mail->Host       = getenv('SMTP_HOST') ?: 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = $smtpUser;
-            $mail->Password   = $smtpPass;
-            $mail->SMTPSecure = 'tls';
-            $mail->Port       = (int)(getenv('SMTP_PORT') ?: 587);
-            $mail->Timeout    = 15;
-            $mail->SMTPOptions = array(
-                'ssl' => array(
-                    'verify_peer'       => false,
-                    'verify_peer_name'  => false,
-                    'allow_self_signed' => true
-                )
-            );
-
-            $mail->setFrom($smtpUser, 'Krishna Online Matka Admin');
-            $mail->addReplyTo($smtpUser, 'Krishna Online Matka Admin');
-            $mail->addAddress($to);
-
-            $mail->Subject = $subject;
-            $mail->isHTML(true);
-            $mail->CharSet = 'UTF-8';
-
-            $html = '<!DOCTYPE html>
+        $html = '<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>' . htmlspecialchars($subject) . '</title></head>
 <body style="margin:0;padding:20px;background-color:#F0F5FA;font-family:Arial,Helvetica,sans-serif;">
@@ -82,14 +64,45 @@ class Phpmailer_lib
 </body>
 </html>';
 
-            $mail->Body    = $html;
-            $mail->AltBody = strip_tags(str_replace(array('<br>', '<br/>', '<br />', '</p>'), "\n", $message));
+        $altBody = strip_tags(str_replace(array('<br>', '<br/>', '<br />', '</p>'), "\n", $message));
 
-            $mail->send();
-            return true;
-        } catch (Exception $e) {
-            log_message('error', 'PHPMailer Error: ' . $e->getMessage());
-            return false;
+        foreach ($attempts as $cfg) {
+            try {
+                $mail = $this->load();
+                $mail->isSMTP();
+                $mail->Host       = $smtpHost;
+                $mail->SMTPAuth   = true;
+                $mail->Username   = $smtpUser;
+                $mail->Password   = $smtpPass;
+                $mail->SMTPSecure = $cfg['secure'];
+                $mail->Port       = $cfg['port'];
+                $mail->Timeout    = 10;
+                $mail->SMTPOptions = array(
+                    'ssl' => array(
+                        'verify_peer'       => false,
+                        'verify_peer_name'  => false,
+                        'allow_self_signed' => true
+                    )
+                );
+
+                $mail->setFrom($smtpUser, 'Krishna Online Matka Admin');
+                $mail->addReplyTo($smtpUser, 'Krishna Online Matka Admin');
+                $mail->addAddress($to);
+
+                $mail->Subject = $subject;
+                $mail->isHTML(true);
+                $mail->CharSet = 'UTF-8';
+                $mail->Body    = $html;
+                $mail->AltBody = $altBody;
+
+                $mail->send();
+                return true;
+            } catch (Exception $e) {
+                $this->lastError = 'Port ' . $cfg['port'] . ': ' . $e->getMessage();
+                log_message('error', 'PHPMailer Error (' . $cfg['port'] . '): ' . $e->getMessage());
+            }
         }
+
+        return false;
     }
 }

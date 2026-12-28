@@ -125,8 +125,9 @@ class Logincontroller extends MY_AdminController
 				$data['msg'] = 'OTP sent to ' . $this->String2Stars($otpEmail, 3, -10) . '. Valid for 5 minutes.';
 			} else {
 				$this->clearPendingOtpSession();
+				$errDetail = !empty($this->phpmailer_lib->lastError) ? ' (' . $this->phpmailer_lib->lastError . ')' : '';
 				$data['status'] = 'error';
-				$data['msg'] = 'Failed to send OTP email. Please try again.';
+				$data['msg'] = 'Failed to send OTP email' . $errDetail;
 			}
 		}
 
