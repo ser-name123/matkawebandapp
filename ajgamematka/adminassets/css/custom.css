@@ -505,3 +505,12 @@ table.dataTable thead th {
 }
 a { color: #0D9488; }
 a:hover { color: #0F2942; }
+
+/* Fix clipped text inside Bootstrap select dropdowns across Admin Panel */
+select.form-control {
+    height: auto !important;
+    min-height: 38px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    line-height: 1.4 !important;
+}

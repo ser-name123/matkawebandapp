@@ -35,7 +35,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
         type="text/css" />
     <link rel="stylesheet" type="text/css" href="<?php echo base_url(); ?>adminassets/css/style.css">
 
-    <link href="<?php echo base_url(); ?>adminassets/css/custom.css?v=12" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>adminassets/css/custom.css?v=13" rel="stylesheet" type="text/css" />
 
 
 </head>
