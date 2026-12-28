@@ -426,6 +426,46 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .dia-footer-social i { font-size: 22px; color: var(--krishna-gold); }
         .dia-footer-shape3 { z-index: 1; }
 
+        html, body.dia-home { overflow-x: hidden !important; max-width: 100% !important; }
+        .dia-service-btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+        .dia-service-btn .dia-service-more,
+        .dia-service-btn .dia-service-review { float: none !important; }
+
+        @media screen and (max-width: 991px) {
+            .dia-main-header .dia-logo img { height: 48px !important; max-height: 48px !important; }
+            .dia-main-header.dia-sticky-menu { padding: 8px 0 !important; }
+            .dia-main-header.dia-sticky-menu .dia-logo img { height: 42px !important; max-height: 42px !important; }
+            .dia-mobile_menu_button { top: 14px !important; right: 16px !important; }
+            .dia-mobile_menu_content { background: #081829 !important; }
+            .dia-mobile_menu_content .dia-mobile-main-navigation li a { color: #E2E8F0 !important; border-color: rgba(255,255,255,0.12) !important; }
+            .dia-mobile_menu_content .dia-mobile-main-navigation li a:hover { color: var(--krishna-gold) !important; }
+            #dia-banner .banner-img2 { opacity: 0.22 !important; pointer-events: none; }
+            .dia-banner-section .dia-banner-content { padding-top: 120px !important; padding-bottom: 60px !important; }
+        }
+
+        @media screen and (max-width: 767px) {
+            .dia-banner-content h1 { font-size: 30px !important; line-height: 1.25 !important; }
+            .dia-banner-content .cd-words-wrapper b { font-size: 26px !important; }
+            .krishna-hero-apk-btn { padding: 12px 24px !important; gap: 12px !important; }
+            .krishna-hero-apk-btn i { font-size: 26px !important; }
+            .krishna-hero-apk-btn .apk-btn-text strong { font-size: 16px !important; }
+            .dia-service-btn { flex-direction: column; align-items: flex-start; gap: 14px; }
+            #dia-about .saas_two_section_title h2 { font-size: 28px !important; }
+            #dia-about .saas_two_section_title h2 span { font-size: 22px !important; }
+            .service_content_box { padding: 18px 14px !important; }
+            .service_text_box h3 { font-size: 20px !important; margin: 12px 0 !important; }
+            .service_text_box .d-flex { gap: 8px; justify-content: space-between; }
+            .service_text_box .d-flex > div { flex: 1 1 0; margin-left: 0 !important; text-align: center; }
+            .result-label { font-size: 13px !important; white-space: nowrap; }
+            .price-box { font-size: 18px !important; padding: 10px 6px !important; }
+            .service_read_more a { padding: 13px 28px !important; font-size: 15px !important; }
+            .time-table table th, .time-table table td { padding: 10px 8px !important; font-size: 13px !important; white-space: nowrap; }
+            .ei-faq .ei-faq-header button { font-size: 15px !important; padding-right: 36px !important; }
+            .dia-footer-logo { text-align: center; }
+            .dia-footer-logo img { margin: 0 auto; }
+            .dia-copyright-text { text-align: center; }
+        }
+
         @media screen and (max-width: 600px) {
             .ei-faq-section .fq-shape-style1,
             .ei-faq-section .fq-shape-style2,
