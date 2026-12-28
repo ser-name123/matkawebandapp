@@ -14,16 +14,32 @@
     padding: 12px;">
             <form method="post" class="theme-form" id="loginform" style="width:300px;">
               <h4>KRISHNA ADMIN LOGIN</h4>
-              <div class="form-group">
-                <label class="col-form-label pt-0">User Name</label>
-                <input  style="padding:24px;" class="form-control" type="text" id="name" name="name" placeholder="Enter Username" data-original-title="" title="">
+              <div id="credentialsSection">
+                <div class="form-group">
+                  <label class="col-form-label pt-0">User Name</label>
+                  <input style="padding:24px;" class="form-control" type="text" id="name" name="name" placeholder="Enter Username" data-original-title="" title="">
+                </div>
+                <div class="form-group">
+                  <label class="col-form-label pt-0">Password</label>
+                  <input style="padding:24px;" class="form-control" type="password" id="password" name="password" placeholder="Enter Password" data-original-title="" title="">
+                </div>
+                <div class="form-group mt-3 mb-0">
+                  <button class="btn btn-primary btn-block" id="submitBtn" type="submit" data-original-title="" title="">SEND OTP</button>
+                </div>
               </div>
-              <div class="form-group">
-                <label class="col-form-label pt-0">Password</label>
-                <input style="padding:24px;" class="form-control" type="password" id="password" name="password" placeholder="Enter Password" data-original-title="" title="">
-              </div>
-              <div class="form-group mt-3 mb-0">
-                <button class="btn btn-primary btn-block" id="submitBtn" type="submit" data-original-title="" title="">LOGIN</button>
+              <div id="otpSection" style="display:none;">
+                <p style="font-size:13px;color:#0F2942;margin-bottom:10px;" id="otpInfoText">Enter the 6-digit OTP sent to your email.</p>
+                <div class="form-group">
+                  <label class="col-form-label pt-0">Email OTP</label>
+                  <input style="padding:18px;font-size:20px;letter-spacing:6px;text-align:center;font-weight:700;" class="form-control" type="text" id="admin_otp" name="otp" maxlength="6" inputmode="numeric" placeholder="------" autocomplete="one-time-code">
+                </div>
+                <div class="form-group mt-3 mb-0">
+                  <button class="btn btn-primary btn-block" id="verifyOtpBtn" type="button">VERIFY OTP &amp; LOGIN</button>
+                </div>
+                <div class="d-flex justify-content-between mt-2" style="font-size:13px;">
+                  <a href="javascript:void(0);" id="resendOtpBtn" style="color:#0D9488;font-weight:600;">Resend OTP</a>
+                  <a href="javascript:void(0);" id="backToLoginBtn" style="color:#64748B;">Back</a>
+                </div>
               </div>
               <div class="mt-2">
                 <div id="loginmsg"></div>

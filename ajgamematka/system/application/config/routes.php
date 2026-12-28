@@ -37,6 +37,8 @@ $route['delete-auto-request-depo'] = "admin/Dashboardcontroller/deleteAutoReques
 
 //admin method using ajax
 $route['loginCheck'] = "admin/Logincontroller/loginCheck"; //for login
+$route['verifyLoginOtp'] = "admin/Logincontroller/verifyLoginOtp"; //for admin email OTP verify
+$route['resendLoginOtp'] = "admin/Logincontroller/resendLoginOtp"; //for admin email OTP resend
 $route['forgot-password'] = "admin/Logincontroller/forgotPassword"; //for forget password
 $route['update-password'] = "admin/Logincontroller/updatePassword"; //for update password
 $route['delete-data'] = "admin/Econtroller/deleteData";

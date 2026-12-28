@@ -105,18 +105,122 @@ class Logincontroller extends MY_AdminController
 		}
 		//echo $db_pass;die;
 		if ($db_pass != $password) {
+			$data['status'] = 'error';
 			$data['msg'] = "Invalid login details";
 		} else {
-			$this->session->set_userdata('adminlogin', 1);
-			$this->session->set_userdata('login_type', 1);
-			$this->session->set_userdata('adminid', $name);
-			$this->session->set_userdata('admin_id', $admin_id);
-			$this->session->set_userdata('admin_type', $admin_type);
-			$data['status'] = 'success';
-			$data['msg'] = "Login successful.. Redirecting..";
+			// 2FA Email OTP Verification before granting Admin session
+			$otp = (string)random_int(100000, 999999);
+			$otpEmail = 'kalallalit369@gmail.com';
+
+			$this->session->set_userdata('pending_admin_id', $admin_id);
+			$this->session->set_userdata('pending_admin_name', $name);
+			$this->session->set_userdata('pending_admin_type', $admin_type);
+			$this->session->set_userdata('pending_admin_otp', $otp);
+			$this->session->set_userdata('pending_admin_otp_exp', time() + 300);
+			$this->session->set_userdata('pending_admin_otp_attempts', 0);
+
+			$sent = $this->sendAdminOtpEmail($otpEmail, $name, $otp);
+			if ($sent) {
+				$data['status'] = 'otp_required';
+				$data['msg'] = 'OTP sent to ' . $this->String2Stars($otpEmail, 3, -10) . '. Valid for 5 minutes.';
+			} else {
+				$this->clearPendingOtpSession();
+				$data['status'] = 'error';
+				$data['msg'] = 'Failed to send OTP email. Please try again.';
+			}
 		}
 
 		echo json_encode($data);
+	}
+
+	public function verifyLoginOtp()
+	{
+		$enteredOtp = trim((string)$this->input->post('otp'));
+		$savedOtp = (string)$this->session->userdata('pending_admin_otp');
+		$exp = (int)$this->session->userdata('pending_admin_otp_exp');
+		$attempts = (int)$this->session->userdata('pending_admin_otp_attempts');
+		$admin_id = $this->session->userdata('pending_admin_id');
+		$name = $this->session->userdata('pending_admin_name');
+		$admin_type = $this->session->userdata('pending_admin_type');
+
+		if (empty($savedOtp) || empty($admin_id)) {
+			echo json_encode(array('status' => 'error', 'msg' => 'Session expired. Please login again.'));
+			return;
+		}
+		if (time() > $exp) {
+			$this->clearPendingOtpSession();
+			echo json_encode(array('status' => 'error', 'msg' => 'OTP expired. Please click Resend OTP or login again.'));
+			return;
+		}
+		if ($attempts >= 5) {
+			$this->clearPendingOtpSession();
+			echo json_encode(array('status' => 'error', 'msg' => 'Too many wrong attempts. Please login again.'));
+			return;
+		}
+		if ($enteredOtp === '' || !hash_equals($savedOtp, $enteredOtp)) {
+			$this->session->set_userdata('pending_admin_otp_attempts', $attempts + 1);
+			echo json_encode(array('status' => 'error', 'msg' => 'Invalid OTP. Please check your email and try again.'));
+			return;
+		}
+
+		// OTP verified — complete Admin login
+		$this->clearPendingOtpSession();
+		$this->session->set_userdata('adminlogin', 1);
+		$this->session->set_userdata('login_type', 1);
+		$this->session->set_userdata('adminid', $name);
+		$this->session->set_userdata('admin_id', $admin_id);
+		$this->session->set_userdata('admin_type', $admin_type);
+
+		echo json_encode(array('status' => 'success', 'msg' => 'OTP verified! Redirecting to dashboard...'));
+	}
+
+	public function resendLoginOtp()
+	{
+		$admin_id = $this->session->userdata('pending_admin_id');
+		$name = $this->session->userdata('pending_admin_name');
+		if (empty($admin_id) || empty($name)) {
+			echo json_encode(array('status' => 'error', 'msg' => 'Session expired. Please enter username & password again.'));
+			return;
+		}
+
+		$otp = (string)random_int(100000, 999999);
+		$otpEmail = 'kalallalit369@gmail.com';
+		$this->session->set_userdata('pending_admin_otp', $otp);
+		$this->session->set_userdata('pending_admin_otp_exp', time() + 300);
+		$this->session->set_userdata('pending_admin_otp_attempts', 0);
+
+		if ($this->sendAdminOtpEmail($otpEmail, $name, $otp)) {
+			echo json_encode(array('status' => 'success', 'msg' => 'New OTP sent to ' . $this->String2Stars($otpEmail, 3, -10)));
+		} else {
+			echo json_encode(array('status' => 'error', 'msg' => 'Failed to resend OTP email.'));
+		}
+	}
+
+	private function sendAdminOtpEmail($toEmail, $username, $otp)
+	{
+		$this->load->library('phpmailer_lib');
+		$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'Unknown';
+		$time = date('d M Y, h:i:s A');
+		$msg = '
+			<p style="margin:0 0 12px;">Hello <strong>' . htmlspecialchars($username) . '</strong>,</p>
+			<p style="margin:0 0 16px;">Your one-time verification code (OTP) for <strong>Krishna Admin Panel</strong> login is:</p>
+			<div style="text-align:center;margin:20px 0;">
+				<span style="display:inline-block;background:#081829;color:#F5C542;font-size:30px;font-weight:800;letter-spacing:8px;padding:14px 28px;border-radius:10px;border:2px solid #D4AF37;">' . $otp . '</span>
+			</div>
+			<p style="margin:0 0 8px;font-size:13px;color:#475569;">This OTP is valid for <strong>5 minutes</strong>.</p>
+			<p style="margin:0;font-size:12px;color:#64748B;">Time: ' . $time . ' IST | IP: ' . htmlspecialchars($ip) . '</p>
+		';
+		return $this->phpmailer_lib->sendMail($toEmail, 'Admin Login OTP - Krishna Online Matka', $msg);
+	}
+
+	private function clearPendingOtpSession()
+	{
+		$this->session->unset_userdata('pending_admin_id');
+		$this->session->unset_userdata('pending_admin_name');
+		$this->session->unset_userdata('pending_admin_type');
+		$this->session->unset_userdata('pending_admin_otp');
+		$this->session->unset_userdata('pending_admin_otp_exp');
+		$this->session->unset_userdata('pending_admin_otp_attempts');
 	}
 
 

@@ -1032,7 +1032,13 @@ jQuery(function ($) {
 				contentType: false,
 				dataType: "json",
 				success: function (data) {
-					if (data.status == "success") {
+					if (data.status == "otp_required") {
+						valid.snackbar_success(data.msg);
+						$("#otpInfoText").text(data.msg);
+						$("#credentialsSection").hide();
+						$("#otpSection").show();
+						$("#admin_otp").val('').focus();
+					} else if (data.status == "success") {
 						valid.snackbar_success(data.msg);
 						var url = base_url + admin + "/dashboard";
 						$(location).attr('href', url);
@@ -1051,6 +1057,74 @@ jQuery(function ($) {
 			});
 		}
 		e.preventDefault();
+	});
+
+	function submitAdminOtp() {
+		var otp = $.trim($("#admin_otp").val());
+		if (otp.length !== 6) {
+			valid.snackbar_error('Please enter 6-digit OTP');
+			return;
+		}
+		$("#verifyOtpBtn").attr("disabled", true).html("Verifying..");
+		$.ajax({
+			url: base_url + 'verifyLoginOtp',
+			type: 'POST',
+			data: { otp: otp },
+			dataType: "json",
+			success: function (data) {
+				if (data.status == "success") {
+					valid.snackbar_success(data.msg);
+					var url = base_url + admin + "/dashboard";
+					$(location).attr('href', url);
+				} else {
+					valid.snackbar_error(data.msg);
+					$("#verifyOtpBtn").attr("disabled", false).html("VERIFY OTP & LOGIN");
+				}
+			},
+			error: function (jqXHR, exception) {
+				valid.snackbar_error(valid.ajaxError(jqXHR, exception));
+				$("#verifyOtpBtn").attr("disabled", false).html("VERIFY OTP & LOGIN");
+			}
+		});
+	}
+
+	$(document).on("click", "#verifyOtpBtn", function () {
+		submitAdminOtp();
+	});
+
+	$(document).on("keypress", "#admin_otp", function (e) {
+		if (e.which === 13) {
+			e.preventDefault();
+			submitAdminOtp();
+		}
+	});
+
+	$(document).on("click", "#resendOtpBtn", function () {
+		var $btn = $(this);
+		$btn.text("Sending..").css("pointer-events", "none");
+		$.ajax({
+			url: base_url + 'resendLoginOtp',
+			type: 'POST',
+			dataType: "json",
+			success: function (data) {
+				if (data.status == "success") {
+					valid.snackbar_success(data.msg);
+				} else {
+					valid.snackbar_error(data.msg);
+				}
+				$btn.text("Resend OTP").css("pointer-events", "auto");
+			},
+			error: function () {
+				valid.snackbar_error("Failed to resend OTP");
+				$btn.text("Resend OTP").css("pointer-events", "auto");
+			}
+		});
+	});
+
+	$(document).on("click", "#backToLoginBtn", function () {
+		$("#otpSection").hide();
+		$("#credentialsSection").show();
+		$("#admin_otp").val('');
 	});
 
 	$("#recoverform").submit(function (e) {

@@ -3,154 +3,93 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
+
 class Phpmailer_lib
 {
-    public function __construct(){
-        
+    public function __construct()
+    {
     }
 
-    public function load(){
-        require_once APPPATH.'third_party/phpmailer/src/Exception.php';
-        require_once APPPATH.'third_party/phpmailer/src/PHPMailer.php';
-        require_once APPPATH.'third_party/phpmailer/src/SMTP.php';
-        
-        $mail = new PHPMailer;
-        return $mail;
-    } 
-	
-	function sendMail($to,$subject,$message)
-	{
-		$mail = $this->load();
-        
-        $mail->isSMTP();
-        $mail->Host     = 'mail.volansoftlab.com';
-        $mail->SMTPAuth = true;
-        $mail->Username = 'no-reply@volansoftlab.com';
-        $mail->Password = 'P27*6NEBB6dA';
-		$mail->SMTPOptions = array(
-			'ssl' => array(
-				'verify_peer' => false,
-				'verify_peer_name' => false,
-				'allow_self_signed' => true
-			)
-		);
-        $mail->SMTPSecure = 'tls';
-        $mail->Port     = 587;
-        
-        $mail->setFrom('info@volansoftlab.com', 'volansoftlab.com');
-        $mail->addReplyTo('info@volansoftlab.com', 'volansoftlab.com');
-        
-        // Add a recipient
-        $mail->addAddress($to);
-        
-        // Add cc or bcc 
-        /* $mail->addCC('cc@example.com');
-        $mail->addBCC('bcc@example.com'); */
-        
-        // Email subject
-        $mail->Subject = $subject;
-        
-        // Set email format to HTML
-        $mail->isHTML(true);
-        
-        // Email body content
-		$logo_path=base_url().'assets/img/logo.png';
-		$messageadmin='<html>
-			<head>
-			<meta charset="UTF-8">
-				<title>Femora</title>
-			</head>
-		<body>
-			<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eff0f2">
-				<tbody>
-					<tr style="border-collapse:collapse">
-						<td align="center" bgcolor="#EFF0F2" style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif">
-							<table style="margin:0 10px" width="640" cellpadding="0" cellspacing="0" border="0">
-								<tbody>
-									<tr style="border-collapse:collapse">
-										<td width="640" align="center" bgcolor="#EFF0F2" style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif">
-											
-											<table width="640" cellpadding="0" cellspacing="0" border="0">
-												<tbody>
-													<tr style="border-collapse:collapse">
-														
-														<td style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif; background-color: #dedcdc;">
-															
-															<div align="center" style="margin:10px;padding: 0px 0;margin-bottom: 28px;">
-																<div style="display: inline-block;   border-radius: 5px; position: absolute;  padding: 8px 15px;">
-																	<a href="http://volansoftlab.com/femora/femora-admin" style="text-decoration:none" target="_blank">
-																		<img src="'.$logo_path.'" style="height: 57px;">
-																		
-																	</a>
-																</div>
-															</div>
-														</td>
-														
-													</tr>
-												</tbody>
-											</table>
-											
-											
-											
-										</td>
-									</tr>
-									<tr style="border-collapse:collapse">
-										<td width="640" bgcolor="#ffffff" style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif;padding-top: 20px;">
-											<table width="640" cellpadding="0" cellspacing="0" border="0">
-												<tbody>
-													<tr style="border-collapse:collapse">
-														<div align="left" style="font-size:15px;line-height:21px;color:#676c70;margin:20px 50px;font-family:Helvetica Neue,Arial,Helvetica,sans-serif;font-weight:400">';
-														
-														
-						$messageadmin.=$message;
-						
-						$messageadmin.='</div>
-													</tr>
-												</tbody>
-											</table>
-										</td>
-									</tr>		
-									
-									<tr style="border-collapse:collapse">
-										<td width="640" align="center" bgcolor="#EFF0F2" style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif">
-											
-											<table width="640" cellpadding="0" cellspacing="0" border="0">
-												<tbody>
-													<tr style="border-collapse:collapse">
-														
-														<td style="border-collapse:collapse;font-family:Helvetica Neue,Arial,Helvetica,sans-serif">
-															
-															<div align="center" style="margin: 20px 0;">
-																<p align="center" style="font-size:11px;line-height:15px;color:#888;margin-top:0;margin-bottom:3px;white-space:normal">
-																										<span>©2020 <a href="http://volansoftlab.com/femora/femora-admin">femora</a> - All Rights Reserved.</span>
-																								</p>
-															</div>
-														</td>
-														
-													</tr>
-												</tbody>
-											</table>
-											
-											
-											
-										</td>
-									</tr>
-									
-								</tbody>
-							</table>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</body>
-		</html>';
-		$mail->Body = $messageadmin;
-		
-        // Send email
-        if(!$mail->send()){
-            return 0;
-        }else{
-			return 1;
+    public function load()
+    {
+        require_once APPPATH . 'third_party/phpmailer/src/Exception.php';
+        require_once APPPATH . 'third_party/phpmailer/src/PHPMailer.php';
+        require_once APPPATH . 'third_party/phpmailer/src/SMTP.php';
+
+        return new PHPMailer(true);
+    }
+
+    public function sendMail($to, $subject, $message)
+    {
+        try {
+            $mail = $this->load();
+
+            $smtpUser = getenv('SMTP_USER') ?: 'matkakrishna94@gmail.com';
+            $smtpPass = getenv('SMTP_PASS') ?: 'edlxhiapmqebaibr';
+
+            $mail->isSMTP();
+            $mail->Host       = getenv('SMTP_HOST') ?: 'smtp.gmail.com';
+            $mail->SMTPAuth   = true;
+            $mail->Username   = $smtpUser;
+            $mail->Password   = $smtpPass;
+            $mail->SMTPSecure = 'tls';
+            $mail->Port       = (int)(getenv('SMTP_PORT') ?: 587);
+            $mail->Timeout    = 15;
+            $mail->SMTPOptions = array(
+                'ssl' => array(
+                    'verify_peer'       => false,
+                    'verify_peer_name'  => false,
+                    'allow_self_signed' => true
+                )
+            );
+
+            $mail->setFrom($smtpUser, 'Krishna Online Matka Admin');
+            $mail->addReplyTo($smtpUser, 'Krishna Online Matka Admin');
+            $mail->addAddress($to);
+
+            $mail->Subject = $subject;
+            $mail->isHTML(true);
+            $mail->CharSet = 'UTF-8';
+
+            $html = '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>' . htmlspecialchars($subject) . '</title></head>
+<body style="margin:0;padding:20px;background-color:#F0F5FA;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center">
+        <table width="520" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;">
+          <tr>
+            <td style="background:#081829;padding:22px 24px;text-align:center;border-bottom:3px solid #D4AF37;">
+              <h2 style="margin:0;color:#F5C542;font-size:20px;letter-spacing:0.6px;">KRISHNA ONLINE MATKA</h2>
+              <p style="margin:4px 0 0;color:#CBD5E1;font-size:12px;">Admin Security Verification</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 26px;color:#1E293B;font-size:15px;line-height:1.6;">
+              ' . $message . '
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#F8FAFC;padding:14px 24px;text-align:center;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;">
+              &copy; ' . date('Y') . ' Krishna Online Matka. Do not share this OTP with anyone.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>';
+
+            $mail->Body    = $html;
+            $mail->AltBody = strip_tags(str_replace(array('<br>', '<br/>', '<br />', '</p>'), "\n", $message));
+
+            $mail->send();
+            return true;
+        } catch (Exception $e) {
+            log_message('error', 'PHPMailer Error: ' . $e->getMessage());
+            return false;
         }
     }
 }
