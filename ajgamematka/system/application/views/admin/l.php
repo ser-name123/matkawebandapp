@@ -4,8 +4,29 @@
 			<div class="col-sm-12">
 				<div class="card">
 				  <div class="card-body">
-				  <h4 class="card-title d-flex align-items-center justify-content-between"><?php if(isset($banner_title2)) echo $banner_title2;?>
+				  <h4 class="card-title d-flex align-items-center justify-content-between">
+					<span>
+						<?php if(isset($banner_title2)) echo $banner_title2;?>
+						<?php if (!empty($fcm_configured)): ?>
+							<span class="badge badge-success ml-2" style="font-size:11px;padding:5px 9px;">Firebase Push Connected &#10003;</span>
+						<?php endif; ?>
+					</span>
 				 <a class="btn btn-primary btn-sm btn-float m-b-10" href="#addNoticeModal" role="button" data-toggle="modal">Add Notice</a></h4>
+				  <?php if ($this->session->flashdata('fcm_upload_success')): ?>
+					<div class="alert alert-success"><?php echo $this->session->flashdata('fcm_upload_success'); ?></div>
+				  <?php endif; ?>
+				  <?php if ($this->session->flashdata('fcm_upload_error')): ?>
+					<div class="alert alert-danger"><?php echo $this->session->flashdata('fcm_upload_error'); ?></div>
+				  <?php endif; ?>
+				  <?php if (empty($fcm_configured)): ?>
+					<div class="alert alert-warning" style="border-left:4px solid #f59e0b;">
+						<strong>One-Time Setup Required:</strong> Upload <code>firebase-service-account.json</code> to automatically send Push Notifications when you add a Notice.
+						<form action="<?php echo base_url('upload-firebase-key'); ?>" method="post" enctype="multipart/form-data" class="mt-2 d-flex align-items-center" style="gap:8px;">
+							<input type="file" name="firebase_json" accept=".json,application/json" class="form-control-file" required />
+							<button type="submit" class="btn btn-sm btn-warning">Upload Key</button>
+						</form>
+					</div>
+				  <?php endif; ?>
 					<div class="">
 					  <table id="noticeList" class="table table-striped">
 						<thead>

@@ -22,11 +22,13 @@ class Noticecontroller extends MY_AdminController {
 	{
 		if($this->session->userdata('adminlogin') == 1)
 		{
+			$this->load->helper('firebase');
 			$this->data['title'] = "Notice Managment";
 			$this->data['banner_title'] = "Notice Managment";
 			$this->data['banner_title2'] = "Notice Managment";
 			$this->data['active_menu'] = 'notice_management';
 			$this->data['noticeListTableFlag'] = 1;
+			$this->data['fcm_configured'] = (fcm_load_service_account() !== null);
 			$this->middle = 'admin/l'; 
 			$this->layout();
 		}
@@ -43,8 +45,9 @@ class Noticecontroller extends MY_AdminController {
 		$description = trim($this->input->post('description'));
 		$notice_date = trim($this->input->post('notice_date'));
 		
+		$formatted_title = ucwords($notice_title);
 		$noticedata = array(
-			'notice_title' => ucwords($notice_title),
+			'notice_title' => $formatted_title,
 			'notice_msg' => $description,
 			'notice_date' => date("Y-m-d",strtotime($notice_date)),
 			'insert_date'=>$this->insert_date
@@ -53,8 +56,37 @@ class Noticecontroller extends MY_AdminController {
 		if($notice_id == '')
 		{		
 			$this->Adminbmodel->insertData($noticedata,$this->tb12);
+
+			// Automatically broadcast Push Notification to all Android app users + in-app bell list
+			$this->load->helper('firebase');
+			$fcmRes = send_fcm_to_topic('all_users', $formatted_title, $description, array(
+				'type' => 'notice'
+			));
+
+			$now = date('Y-m-d H:i:s');
+			$fullMsg = $formatted_title . ' - ' . $description;
+			$users = $this->db->select('user_id')->where('status', 1)->get($this->tb3)->result();
+			if (!empty($users)) {
+				$batch = array();
+				foreach ($users as $u) {
+					$batch[] = array(
+						'user_id' => (int)$u->user_id,
+						'bid_tx_id' => '',
+						'msg' => $fullMsg,
+						'insert_date' => $now,
+						'open_result_token' => '',
+						'close_result_token' => ''
+					);
+				}
+				$this->db->insert_batch('tb_user_notification', $batch);
+			}
+
 			$data['status'] = 'success';
-			$data['msg'] = $this->volanlib->success('Notice successfully added');
+			if (!empty($fcmRes['ok'])) {
+				$data['msg'] = $this->volanlib->success('Notice added & Push Notification sent to all users!');
+			} else {
+				$data['msg'] = $this->volanlib->success('Notice added (push skipped: Firebase key not configured).');
+			}
 		}else {
 			$where = array('notice_id'=>$notice_id);
 			$this->Admincmodel->update_where($this->tb12,$noticedata,$where);
@@ -342,9 +374,11 @@ class Noticecontroller extends MY_AdminController {
 			return;
 		}
 
+		$backUrl = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : (base_url() . admin . '/notice-management');
+
 		if (empty($_FILES['firebase_json']['tmp_name'])) {
 			$this->session->set_flashdata('fcm_upload_error', 'Please select the firebase-service-account.json file.');
-			redirect(base_url() . admin . '/send-notification');
+			redirect($backUrl);
 			return;
 		}
 
@@ -352,18 +386,18 @@ class Noticecontroller extends MY_AdminController {
 		$decoded = json_decode($raw, true);
 		if (!is_array($decoded) || empty($decoded['project_id']) || empty($decoded['private_key']) || empty($decoded['client_email'])) {
 			$this->session->set_flashdata('fcm_upload_error', 'Invalid Firebase Service Account JSON file.');
-			redirect(base_url() . admin . '/send-notification');
+			redirect($backUrl);
 			return;
 		}
 
 		$this->load->helper('firebase');
 		if (!fcm_save_service_account($raw)) {
 			$this->session->set_flashdata('fcm_upload_error', 'Could not save Firebase key to database.');
-			redirect(base_url() . admin . '/send-notification');
+			redirect($backUrl);
 			return;
 		}
 
 		$this->session->set_flashdata('fcm_upload_success', 'Firebase Push Key saved and connected (' . htmlspecialchars($decoded['project_id']) . ')!');
-		redirect(base_url() . admin . '/send-notification');
+		redirect($backUrl);
 	}
 }
