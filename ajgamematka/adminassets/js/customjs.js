@@ -5806,57 +5806,144 @@ function getSubCategory(id) {
 	});
 }
 
-function accept_request(id) {
+var pendingFundOtpAction = null;
+
+function accept_request(id, otpCode) {
 	$("#accept_request_id").attr("disabled", true);
+	if (otpCode) {
+		$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+		$("#fundOtpErr").hide().text("");
+	}
+	var payload = { id: id };
+	if (otpCode) payload.fund_otp = otpCode;
+
 	$.ajax({
 		url: base_url + 'accept-fund-request',
 		type: 'POST',
-		data: {
-			id: id
-		},
+		data: payload,
 		dataType: "json",
 		success: function (data) {
-			if (data.status == 'success') {
+			$("#accept_request_id").attr("disabled", false);
+			$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+			if (data.status == 'otp_required') {
+				pendingFundOtpAction = { type: 'accept', id: id };
+				$('#fundRequestAcceptModal').modal('hide');
+				$('#fundOtpTitle').text('Verify OTP — Accept Fund Request');
+				$('#fundOtpInfo').text(data.msg);
+				$('#fund_otp_input').val('');
+				$('#fundOtpErr').hide();
+				$('#fundOtpModal').modal('show');
+				setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+			} else if (data.status == 'otp_error') {
+				$('#fundOtpErr').text(data.msg).show();
+			} else if (data.status == 'success') {
+				pendingFundOtpAction = null;
+				$('#fundOtpModal').modal('hide');
 				$('#fundRequestAcceptModal').modal('hide');
 				$("#msg").html(data.msg);
 				$("#msg").fadeIn('slow').delay(5000).fadeOut('slow');
 				$("#status" + id).html('<badge class="badge badge-success">' + data.request_status + '</badge>');
 				$("#accept").attr("disabled", true);
 				$("#reject").attr("disabled", true);
-				dataTable.ajax.reload();
+				if (typeof dataTable !== 'undefined') dataTable.ajax.reload();
 			} else {
+				$('#fundOtpModal').modal('hide');
 				$("#msg").html(data.msg);
 				$("#msg").fadeIn('slow').delay(5000).fadeOut('slow');
 			}
+		},
+		error: function () {
+			$("#accept_request_id").attr("disabled", false);
+			$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+			if (otpCode) $('#fundOtpErr').text('Network error. Please try again.').show();
 		}
 	});
 }
 
-function reject_request(id) {
+function reject_request(id, otpCode) {
 	$("#reject_request_id").attr("disabled", true);
+	if (otpCode) {
+		$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+		$("#fundOtpErr").hide().text("");
+	}
+	var payload = { id: id };
+	if (otpCode) payload.fund_otp = otpCode;
+
 	$.ajax({
 		url: base_url + 'reject-fund-request',
 		type: 'POST',
-		data: {
-			id: id
-		},
+		data: payload,
 		dataType: "json",
 		success: function (data) {
-			if (data.status == 'success') {
+			$("#reject_request_id").attr("disabled", false);
+			$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+			if (data.status == 'otp_required') {
+				pendingFundOtpAction = { type: 'reject', id: id };
+				$('#fundRequestRejectModal').modal('hide');
+				$('#fundOtpTitle').text('Verify OTP — Reject Fund Request');
+				$('#fundOtpInfo').text(data.msg);
+				$('#fund_otp_input').val('');
+				$('#fundOtpErr').hide();
+				$('#fundOtpModal').modal('show');
+				setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+			} else if (data.status == 'otp_error') {
+				$('#fundOtpErr').text(data.msg).show();
+			} else if (data.status == 'success') {
+				pendingFundOtpAction = null;
+				$('#fundOtpModal').modal('hide');
 				$('#fundRequestRejectModal').modal('hide');
 				$("#msg").html(data.msg);
 				$("#msg").fadeIn('slow').delay(5000).fadeOut('slow');
 				$("#status" + id).html('<badge class="badge badge-danger">' + data.request_status + '</badge>');
 				$("#accept").attr("disabled", true);
 				$("#reject").attr("disabled", true);
-				dataTable.ajax.reload();
+				if (typeof dataTable !== 'undefined') dataTable.ajax.reload();
 			} else {
+				$('#fundOtpModal').modal('hide');
 				$("#msg").html(data.msg);
 				$("#msg").fadeIn('slow').delay(5000).fadeOut('slow');
 			}
+		},
+		error: function () {
+			$("#reject_request_id").attr("disabled", false);
+			$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+			if (otpCode) $('#fundOtpErr').text('Network error. Please try again.').show();
 		}
 	});
 }
+
+$(document).on('click', '#confirmFundOtpBtn', function () {
+	if (!pendingFundOtpAction) return;
+	var otp = $.trim($('#fund_otp_input').val());
+	if (otp.length !== 6) {
+		$('#fundOtpErr').text('Please enter the 6-digit OTP.').show();
+		return;
+	}
+	if (pendingFundOtpAction.type === 'accept') {
+		accept_request(pendingFundOtpAction.id, otp);
+	} else {
+		reject_request(pendingFundOtpAction.id, otp);
+	}
+});
+
+$(document).on('keypress', '#fund_otp_input', function (e) {
+	if (e.which === 13) {
+		e.preventDefault();
+		$('#confirmFundOtpBtn').click();
+	}
+});
+
+$(document).on('click', '#resendFundOtpBtn', function () {
+	if (!pendingFundOtpAction) return;
+	var $btn = $(this);
+	$btn.text('Sending..').css('pointer-events', 'none');
+	if (pendingFundOtpAction.type === 'accept') {
+		accept_request(pendingFundOtpAction.id, '');
+	} else {
+		reject_request(pendingFundOtpAction.id, '');
+	}
+	setTimeout(function () { $btn.text('Resend OTP').css('pointer-events', 'auto'); }, 3000);
+});
 
 function delete_this(id) {
 	$("#delete_id").attr("disabled", true);

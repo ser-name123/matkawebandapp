@@ -365,6 +365,29 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
 
 
 
+    <div class="modal fade" id="fundOtpModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content" style="border-radius:12px;overflow:hidden;">
+                <div class="modal-header" style="background:#081829;border-bottom:2px solid #D4AF37;">
+                    <h5 class="modal-title" id="fundOtpTitle" style="color:#F5C542;font-weight:700;">Verify Email OTP</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p id="fundOtpInfo" style="font-size:14px;color:#1E293B;margin-bottom:14px;">Enter the 6-digit OTP sent to your email.</p>
+                    <div class="form-group">
+                        <label style="font-weight:600;">6-Digit Email OTP</label>
+                        <input type="text" id="fund_otp_input" class="form-control text-center" maxlength="6" inputmode="numeric" placeholder="------" style="font-size:22px;letter-spacing:8px;font-weight:700;height:52px;" />
+                    </div>
+                    <div id="fundOtpErr" style="color:#DC2626;font-size:13px;font-weight:600;margin-bottom:10px;display:none;"></div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="javascript:void(0);" id="resendFundOtpBtn" style="color:#0D9488;font-weight:600;font-size:13px;">Resend OTP</a>
+                        <button type="button" class="btn btn-primary" id="confirmFundOtpBtn">Verify OTP &amp; Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="fundRequestAcceptModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-frame modal-top modal-md">
             <div class="modal-content">
