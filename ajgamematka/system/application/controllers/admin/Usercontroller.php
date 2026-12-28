@@ -816,4 +816,48 @@ class Usercontroller extends MY_AdminController {
 
 		echo json_encode($data);
 	}
+
+	/**
+	 * Admin-only utility to clear all bids for a test user (by mobile or user_id)
+	 * URL: /admin/clear-user-bids/{mobile_or_user_id}
+	 */
+	public function clearUserBids($identifier = '')
+	{
+		if ($this->session->userdata('adminlogin') != 1) {
+			redirect(base_url() . admin);
+			return;
+		}
+
+		$id = trim((string)$identifier);
+		if ($id === '') {
+			echo json_encode(array('status' => false, 'msg' => 'Provide mobile number or user_id'));
+			return;
+		}
+
+		$user = $this->db->where('mobile', $id)->or_where('user_id', $id)->get($this->tb3)->row();
+		if (!$user) {
+			echo json_encode(array('status' => false, 'msg' => 'User not found: ' . $id));
+			return;
+		}
+
+		$uid = (int)$user->user_id;
+		$deleted = array();
+		foreach (array('tb_bid_history', 'tb_starline_bid_history', 'tb_gali_disswar_bid_history', 'tb_roulette_bid_history') as $tbl) {
+			if ($this->db->table_exists($tbl)) {
+				$this->db->where('user_id', $uid)->delete($tbl);
+				$deleted[$tbl] = $this->db->affected_rows();
+			}
+		}
+
+		$this->output
+			->set_content_type('application/json', 'utf-8')
+			->set_output(json_encode(array(
+				'status' => true,
+				'user_id' => $uid,
+				'user_name' => $user->user_name,
+				'mobile' => $user->mobile,
+				'deleted_bids' => $deleted,
+				'msg' => 'All bids cleared for ' . $user->user_name . ' (' . $user->mobile . ')'
+			)));
+	}
 }

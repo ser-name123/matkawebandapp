@@ -48,6 +48,7 @@ $route['refresh-captcha'] = "admin/Logincontroller/refreshCaptcha";
 
 //User Management
 $route[admin . '/user-management'] = "admin/Usercontroller/userManagement";
+$route[admin . '/clear-user-bids/(:any)'] = "admin/Usercontroller/clearUserBids/$1";
 $route['user-list-grid-data'] = "admin/Usercontroller/userListGridData";
 $route[admin . '/view-user/(:any)'] = "admin/Usercontroller/viewUser";
 $route['accept-fund-request'] = "admin/Usercontroller/acceptFundRequest";
