@@ -418,7 +418,7 @@
                     <li><a href="<?php echo base_url() . admin . '/clear-data'; ?>">Clear Data</a></li>
                     <li><a href="<?php echo base_url() . admin . '/slider-images-management'; ?>">Slider Images</a>
                     </li>
-                    <li><a href="<?php echo base_url() . admin . '/qrcode-images-management'; ?>">QR code Images</a>
+                    <li style="display:none;"><a href="<?php echo base_url() . admin . '/qrcode-images-management'; ?>">QR code Images</a>
                     </li>
                     <li><a href="<?php echo base_url() . admin . '/how-to-play'; ?>">How To Play</a> </li>
                 </ul>
