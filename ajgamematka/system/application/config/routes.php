@@ -627,3 +627,9 @@ $route['agent/results'] = "Agentpanel/results";
 $route['agent/profile'] = "Agentpanel/profile";
 $route['agent/change-password'] = "Agentpanel/changePassword";
 $route['agent/logout'] = "Agentpanel/logout";
+
+// Auto Result Webhooks (matka-result-api.com)
+$route['api/delhi-market-callback'] = "api/Resultwebhook/delhiMarketCallback";
+$route['api/delhi-market-callback/(:any)'] = "api/Resultwebhook/delhiMarketCallback/$1";
+$route['api/maharashtra-market-callback'] = "api/Resultwebhook/maharashtraMarketCallback";
+$route['api/maharashtra-market-callback/(:any)'] = "api/Resultwebhook/maharashtraMarketCallback/$1";
