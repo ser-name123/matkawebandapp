@@ -247,6 +247,61 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .dia-section-title h2, .eight-section-title h2 { color: var(--krishna-navy) !important; }
         .eight-section-title h2 span, .dia-section-title h2 b { color: var(--krishna-teal) !important; }
         .eight-section-title .eg-title-tag { color: var(--krishna-navy) !important; }
+        .dia-banner-section .dia-banner-content .dia-banner-btn .dia-abt-btn {
+            width: auto !important;
+            height: auto !important;
+            line-height: normal !important;
+            background: transparent !important;
+            overflow: visible !important;
+            border-radius: 50px !important;
+        }
+        .dia-banner-section .dia-banner-content .dia-banner-btn .dia-abt-btn:before {
+            display: none !important;
+        }
+        .krishna-hero-apk-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+            padding: 14px 32px !important;
+            border-radius: 50px !important;
+            background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%) !important;
+            color: #081829 !important;
+            border: 2px solid #FDE68A !important;
+            box-shadow: 0 12px 30px rgba(245, 197, 66, 0.35) !important;
+            text-decoration: none !important;
+            transition: all 0.25s ease !important;
+        }
+        .krishna-hero-apk-btn:hover {
+            background: #ffffff !important;
+            color: #081829 !important;
+            border-color: var(--krishna-gold) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(255, 255, 255, 0.25) !important;
+        }
+        .krishna-hero-apk-btn i {
+            font-size: 30px !important;
+            color: #081829 !important;
+            line-height: 1 !important;
+        }
+        .krishna-hero-apk-btn .apk-btn-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            line-height: 1.15;
+        }
+        .krishna-hero-apk-btn .apk-btn-text small {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            opacity: 0.85;
+            color: #081829 !important;
+        }
+        .krishna-hero-apk-btn .apk-btn-text strong {
+            font-size: 18px;
+            font-weight: 800;
+            color: #081829 !important;
+        }
         .dia-service-section .dia-service-btn .dia-service-more {
             width: auto !important;
             height: auto !important;
@@ -468,7 +523,13 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
                    
                     <div class="dia-banner-btn d-flex">
 						<div class="dia-abt-btn right-btn d-inline-block">
-                            <a href="<?php echo base_url('app/krishna.apk'); ?>?v=5" download="Krishna.apk"><img src="<?php echo base_url(); ?>assets/img/android_icon.png" alt="Download Krishna Android App"></a>
+                            <a class="krishna-hero-apk-btn" href="<?php echo base_url('app/krishna.apk'); ?>?v=5" download="Krishna.apk">
+                                <i class="fab fa-android" aria-hidden="true"></i>
+                                <span class="apk-btn-text">
+                                    <small>Free Android App</small>
+                                    <strong>Download APK</strong>
+                                </span>
+                            </a>
                         </div>
                     </div>
                 </div>
