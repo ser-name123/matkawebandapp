@@ -166,8 +166,9 @@ class Noticecontroller extends MY_AdminController {
 			$where = array ('notification_status' => 1);			
 			$by='user_name';		
 			$result = $this->Adminamodel->get_data_latest_where_asc($this->tb3,$by,$where);	
+			$this->load->helper('firebase');
 			$this->data['user_result'] = $result;		
-			$this->data['fcm_configured'] = file_exists(APPPATH . 'config/firebase-service-account.json');
+			$this->data['fcm_configured'] = (fcm_load_service_account() !== null);
 			$this->middle = 'admin/n1'; 		
 			$this->layout();		
 		}
@@ -355,15 +356,14 @@ class Noticecontroller extends MY_AdminController {
 			return;
 		}
 
-		$targetPath = APPPATH . 'config/firebase-service-account.json';
-		if (@file_put_contents($targetPath, $raw, LOCK_EX) === false) {
-			$this->session->set_flashdata('fcm_upload_error', 'Could not write key file to server config folder.');
+		$this->load->helper('firebase');
+		if (!fcm_save_service_account($raw)) {
+			$this->session->set_flashdata('fcm_upload_error', 'Could not save Firebase key to database.');
 			redirect(base_url() . admin . '/send-notification');
 			return;
 		}
 
-		@unlink(APPPATH . 'cache/fcm_access_token.json');
-		$this->session->set_flashdata('fcm_upload_success', 'Firebase Push Key uploaded and connected (' . htmlspecialchars($decoded['project_id']) . ')!');
+		$this->session->set_flashdata('fcm_upload_success', 'Firebase Push Key saved and connected (' . htmlspecialchars($decoded['project_id']) . ')!');
 		redirect(base_url() . admin . '/send-notification');
 	}
 }
