@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.ajgames.app.common.PanaUtils
 import com.ajgames.app.retrofit.AppKeyHolderClass
 import com.ajgames.app.retrofit.RetrofitClient
 import com.ajgames.app.retrofit.RetrofitClient.env_type
@@ -76,7 +77,7 @@ class RealStarlineGameBid : AppCompatActivity() {
         }
 
         proceedbut.setOnClickListener(View.OnClickListener {
-            val getopendigit = openDigitEditText.text.toString().trim()
+            val getopendigit = PanaUtils.normalizePana(this, openDigitEditText.text.toString().trim(), dataStringArray)
             val getpoints = pointsEditText.text.toString().trim()
 
             if (!dataStringArray.contains(getopendigit)) {

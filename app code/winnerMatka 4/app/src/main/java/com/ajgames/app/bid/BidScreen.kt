@@ -27,6 +27,7 @@ import com.ajgames.app.AdapterSare.BidPointsRecycleViewAdapter
 import com.ajgames.app.AdapterSare.BidPointsSpecialRecycleViewAdapter
 import com.ajgames.app.R
 import com.ajgames.app.auth.Login
+import com.ajgames.app.common.PanaUtils
 import com.ajgames.app.retrofit.AppKeyHolderClass
 import com.ajgames.app.retrofit.RetrofitClient
 import com.ajgames.app.retrofit.RetrofitClient.env_type
@@ -201,11 +202,26 @@ class BidScreen : AppCompatActivity() {
                 RadioButton.text = "Close"
             }
 
-            val getopendigit = openDigitEditText.text.toString().trim()
+            var getopendigit = openDigitEditText.text.toString().trim()
             val getpoints = pointsEditText.text.toString().trim()
             var getclosegidit = ""
             if (game_type.equals("half_sangam") || game_type.equals("full_sangam")) {
                 getclosegidit = closeDigitEditText.text.toString().trim()
+                if (RadioButton.text.equals("Close")) {
+                    getopendigit = PanaUtils.normalizePana(this, getopendigit, dataStringArray_second)
+                    if (game_type.equals("half_sangam")) {
+                        getclosegidit = PanaUtils.normalizePana(this, getclosegidit, dataStringArray)
+                    } else {
+                        getclosegidit = PanaUtils.normalizePana(this, getclosegidit, dataStringArray)
+                    }
+                } else {
+                    getopendigit = PanaUtils.normalizePana(this, getopendigit, dataStringArray)
+                    getclosegidit = PanaUtils.normalizePana(this, getclosegidit, dataStringArray_second)
+                }
+            } else {
+                getopendigit = PanaUtils.normalizePana(this, getopendigit, dataStringArray)
+            }
+            if (game_type.equals("half_sangam") || game_type.equals("full_sangam")) {
                 if (getclosegidit.equals("")) {
                     val snak = Snackbar.make(
                         findViewById(android.R.id.content),
