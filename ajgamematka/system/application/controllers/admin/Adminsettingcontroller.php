@@ -89,6 +89,7 @@ class Adminsettingcontroller extends MY_AdminController {
 	public function addAdminBankDetail()
 	{
 		header('Content-Type: application/json');
+		if (!$this->requireSettingsOtp('Bank Details')) return;
 		$id = trim((string)$this->input->post('account_id'));
 		$ac_name = trim((string)$this->input->post('ac_name'));
 		$ac_number = trim((string)$this->input->post('ac_number'));
@@ -121,6 +122,7 @@ class Adminsettingcontroller extends MY_AdminController {
 	public function addAdminUpiDetail()
 	{
 		header('Content-Type: application/json');
+		if (!$this->requireSettingsOtp('UPI Payment ID')) return;
 		$id = trim((string)$this->input->post('account_id'));
 		$upi_id = trim((string)$this->input->post('upi_payment_id'));
 
@@ -182,6 +184,7 @@ class Adminsettingcontroller extends MY_AdminController {
 	public function addAppLink()
 	{
 		header('Content-Type: application/json');
+		if (!$this->requireSettingsOtp('App Link & Share Message')) return;
 		$id = trim((string)$this->input->post('id'));
 		$app_link = trim((string)$this->input->post('app_link'));
 		$content = trim((string)$this->input->post('content'));
@@ -211,6 +214,7 @@ class Adminsettingcontroller extends MY_AdminController {
 	public function addAdminFixValues()
 	{
 		header('Content-Type: application/json');
+		if (!$this->requireSettingsOtp('Deposit / Withdrawal / Bid Values')) return;
 		$value_id = trim((string)$this->input->post('value_id'));
 		$min_deposite = trim((string)$this->input->post('min_deposite'));
 		$max_deposite = trim((string)$this->input->post('max_deposite'));
@@ -266,6 +270,7 @@ class Adminsettingcontroller extends MY_AdminController {
 	public function addAppMaintainence()
 	{
 		header('Content-Type: application/json');
+		if (!$this->requireSettingsOtp('App Maintenance Settings')) return;
 		$value_id = trim((string)$this->input->post('value_id'));
 		$app_maintainence_msg = trim((string)$this->input->post('app_maintainence_msg'));
 		$maintainence_msg_status = $this->input->post('maintainence_msg_status') ? 1 : 0;
@@ -290,6 +295,85 @@ class Adminsettingcontroller extends MY_AdminController {
 			$data['msg'] = $this->volanlib->success('App Maintenance Msg Successfully Updated.');
 		}
 		echo json_encode($data);
+	}
+
+	/**
+	 * Enforce 6-digit Email OTP (sent to kalallalit369@gmail.com) before saving any Main Setting
+	 */
+	private function requireSettingsOtp($actionLabel)
+	{
+		$enteredOtp = trim((string)$this->input->post('settings_otp'));
+		$otpEmail = 'kalallalit369@gmail.com';
+
+		if ($enteredOtp === '') {
+			$otp = (string)random_int(100000, 999999);
+			$this->session->set_userdata('settings_otp_code', $otp);
+			$this->session->set_userdata('settings_otp_exp', time() + 300);
+			$this->session->set_userdata('settings_otp_attempts', 0);
+
+			$this->load->library('phpmailer_lib');
+			$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'Unknown';
+			$time = date('d M Y, h:i:s A');
+			$msg = '
+				<p style="margin:0 0 12px;">Hello <strong>Admin</strong>,</p>
+				<p style="margin:0 0 16px;">A request was made to update <strong>' . htmlspecialchars($actionLabel) . '</strong> in <strong>Krishna Admin Main Settings</strong>. Use the OTP below to confirm and save:</p>
+				<div style="text-align:center;margin:20px 0;">
+					<span style="display:inline-block;background:#081829;color:#F5C542;font-size:30px;font-weight:800;letter-spacing:8px;padding:14px 28px;border-radius:10px;border:2px solid #D4AF37;">' . $otp . '</span>
+				</div>
+				<p style="margin:0 0 8px;font-size:13px;color:#475569;">This OTP is valid for <strong>5 minutes</strong>. If you did not make this change, ignore this email.</p>
+				<p style="margin:0;font-size:12px;color:#64748B;">Time: ' . $time . ' IST | IP: ' . htmlspecialchars($ip) . '</p>
+			';
+
+			if ($this->phpmailer_lib->sendMail($otpEmail, 'Settings Change OTP (' . $actionLabel . ') - Krishna Admin', $msg)) {
+				echo json_encode(array(
+					'status' => 'otp_required',
+					'action_label' => $actionLabel,
+					'msg' => '6-digit OTP sent to kal***@gmail.com to confirm ' . $actionLabel . '.'
+				));
+			} else {
+				echo json_encode(array(
+					'status' => 'error',
+					'msg' => $this->volanlib->error('Failed to send verification OTP email. Please try again.')
+				));
+			}
+			return false;
+		}
+
+		$savedOtp = (string)$this->session->userdata('settings_otp_code');
+		$exp = (int)$this->session->userdata('settings_otp_exp');
+		$attempts = (int)$this->session->userdata('settings_otp_attempts');
+
+		if ($savedOtp === '' || time() > $exp) {
+			$this->session->unset_userdata('settings_otp_code');
+			echo json_encode(array(
+				'status' => 'otp_error',
+				'msg' => 'OTP expired. Please click Resend OTP.'
+			));
+			return false;
+		}
+
+		if ($attempts >= 5) {
+			$this->session->unset_userdata('settings_otp_code');
+			echo json_encode(array(
+				'status' => 'otp_error',
+				'msg' => 'Too many invalid attempts. Please click Resend OTP.'
+			));
+			return false;
+		}
+
+		if (!hash_equals($savedOtp, $enteredOtp)) {
+			$this->session->set_userdata('settings_otp_attempts', $attempts + 1);
+			echo json_encode(array(
+				'status' => 'otp_error',
+				'msg' => 'Invalid OTP. Please check your email and try again.'
+			));
+			return false;
+		}
+
+		$this->session->unset_userdata('settings_otp_code');
+		$this->session->unset_userdata('settings_otp_exp');
+		$this->session->unset_userdata('settings_otp_attempts');
+		return true;
 	}
 
 }

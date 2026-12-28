@@ -217,3 +217,136 @@
 	</div>
 </div>
 
+<!-- Main Settings Email OTP Verification Modal -->
+<div class="modal fade" id="settingsOtpModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content" style="border-radius:12px;overflow:hidden;">
+			<div class="modal-header" style="background:#081829;border-bottom:2px solid #D4AF37;">
+				<h5 class="modal-title" style="color:#F5C542;font-weight:700;">Verify Email OTP to Save</h5>
+				<button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="modal-body">
+				<p id="settingsOtpInfo" style="font-size:14px;color:#1E293B;margin-bottom:14px;">Enter the 6-digit OTP sent to your email.</p>
+				<div class="form-group">
+					<label style="font-weight:600;">6-Digit Email OTP</label>
+					<input type="text" id="settings_otp_input" class="form-control text-center" maxlength="6" inputmode="numeric" placeholder="------" style="font-size:22px;letter-spacing:8px;font-weight:700;height:52px;" />
+				</div>
+				<div id="settingsOtpErr" style="color:#DC2626;font-size:13px;font-weight:600;margin-bottom:10px;display:none;"></div>
+				<div class="d-flex justify-content-between align-items-center">
+					<a href="javascript:void(0);" id="resendSettingsOtpBtn" style="color:#0D9488;font-weight:600;font-size:13px;">Resend OTP</a>
+					<button type="button" class="btn btn-primary" id="confirmSettingsOtpBtn">Verify OTP &amp; Save</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+window.addEventListener('load', function () {
+	if (typeof jQuery === 'undefined') return;
+	var $ = jQuery;
+	var baseUrl = $('#base_url').val() || '<?php echo base_url(); ?>';
+	var pendingRequest = null;
+
+	var formMap = {
+		'#adminsettingFrm':      { url: 'add-admin-bank-detail', msgBox: '#error' },
+		'#appLinkFrm':           { url: 'add-app-link',          msgBox: '#error_msg' },
+		'#adminUPIFrm':          { url: 'add-admin-upi-detail',  msgBox: '#error_upi' },
+		'#appMaintainenceFrm':   { url: 'add-app-maintainence',  msgBox: '#error_maintainence' },
+		'#adminvaluesettingFrm': { url: 'add-admin-fix-values',  msgBox: '#alert' }
+	};
+
+	function sendSettingForm($form, cfg, otpCode, $triggerBtn) {
+		var fd = new FormData($form[0]);
+		if (otpCode) {
+			fd.append('settings_otp', otpCode);
+		}
+		var origText = $triggerBtn ? $triggerBtn.html() : '';
+		if ($triggerBtn) {
+			$triggerBtn.prop('disabled', true).html(otpCode ? 'Verifying..' : 'Sending OTP..');
+		}
+		$('#settingsOtpErr').hide().text('');
+
+		$.ajax({
+			url: baseUrl + cfg.url,
+			type: 'POST',
+			data: fd,
+			processData: false,
+			contentType: false,
+			dataType: 'json',
+			success: function (data) {
+				if ($triggerBtn) {
+					$triggerBtn.prop('disabled', false).html(origText);
+				}
+				if (data.status === 'otp_required') {
+					pendingRequest = { $form: $form, cfg: cfg };
+					$('#settingsOtpInfo').text(data.msg);
+					$('#settings_otp_input').val('');
+					$('#settingsOtpErr').hide();
+					$('#settingsOtpModal').modal('show');
+					setTimeout(function () { $('#settings_otp_input').focus(); }, 300);
+				} else if (data.status === 'otp_error') {
+					$('#settingsOtpErr').text(data.msg).show();
+				} else if (data.status === 'success') {
+					pendingRequest = null;
+					$('#settingsOtpModal').modal('hide');
+					$(cfg.msgBox).html(data.msg).fadeIn('slow').delay(5000).fadeOut('slow');
+				} else {
+					$('#settingsOtpModal').modal('hide');
+					$(cfg.msgBox).html(data.msg || '<div class="alert alert-danger">Update failed.</div>').fadeIn('slow').delay(5000).fadeOut('slow');
+				}
+			},
+			error: function () {
+				if ($triggerBtn) {
+					$triggerBtn.prop('disabled', false).html(origText);
+				}
+				if (otpCode) {
+					$('#settingsOtpErr').text('Network error. Please try again.').show();
+				} else {
+					$(cfg.msgBox).html('<div class="alert alert-danger">Request failed. Please try again.</div>').fadeIn('slow').delay(5000).fadeOut('slow');
+				}
+			}
+		});
+	}
+
+	$.each(formMap, function (selector, cfg) {
+		var $f = $(selector);
+		if ($f.length) {
+			$f.off('submit').on('submit', function (e) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				sendSettingForm($f, cfg, '', $f.find('button[type="submit"]'));
+				return false;
+			});
+		}
+	});
+
+	$('#confirmSettingsOtpBtn').on('click', function () {
+		if (!pendingRequest) return;
+		var otp = $.trim($('#settings_otp_input').val());
+		if (otp.length !== 6) {
+			$('#settingsOtpErr').text('Please enter the 6-digit OTP.').show();
+			return;
+		}
+		sendSettingForm(pendingRequest.$form, pendingRequest.cfg, otp, $(this));
+	});
+
+	$('#settings_otp_input').on('keypress', function (e) {
+		if (e.which === 13) {
+			e.preventDefault();
+			$('#confirmSettingsOtpBtn').click();
+		}
+	});
+
+	$('#resendSettingsOtpBtn').on('click', function () {
+		if (!pendingRequest) return;
+		var $btn = $(this);
+		$btn.text('Sending..').css('pointer-events', 'none');
+		sendSettingForm(pendingRequest.$form, pendingRequest.cfg, '', null);
+		setTimeout(function () {
+			$btn.text('Resend OTP').css('pointer-events', 'auto');
+		}, 3000);
+	});
+});
+</script>
+
