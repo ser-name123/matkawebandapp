@@ -258,10 +258,13 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .dia-banner-section .dia-banner-content .dia-banner-btn .dia-abt-btn:before {
             display: none !important;
         }
+        .dia-banner-btn .dia-abt-btn a.krishna-hero-apk-btn,
         .krishna-hero-apk-btn {
             display: inline-flex !important;
             align-items: center !important;
+            justify-content: center !important;
             gap: 14px !important;
+            margin: 0 !important;
             padding: 14px 32px !important;
             border-radius: 50px !important;
             background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%) !important;
@@ -278,7 +281,13 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
             transform: translateY(-2px);
             box-shadow: 0 14px 34px rgba(255, 255, 255, 0.25) !important;
         }
+        .dia-banner-btn .dia-abt-btn .krishna-hero-apk-btn i,
         .krishna-hero-apk-btn i {
+            position: static !important;
+            left: auto !important;
+            top: auto !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
             font-size: 30px !important;
             color: #081829 !important;
             line-height: 1 !important;
