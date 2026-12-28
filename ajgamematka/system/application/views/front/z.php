@@ -269,9 +269,31 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         }
         .pr-mark-feature-inner-text h3 a { color: var(--krishna-navy) !important; }
         .newbg { background: linear-gradient(135deg, #081829 0%, #0F2942 50%, #115E59 100%) !important; }
-        #dia-about .title_tag { color: var(--krishna-gold) !important; }
-        #dia-about .saas_two_section_title h2, #dia-about .saas_two_section_title h2 span { color: #ffffff !important; }
-        #dia-about .saas_two_section_title h2 span { color: var(--krishna-gold) !important; }
+        #dia-about .title_tag {
+            display: inline-block !important;
+            background: rgba(245, 197, 66, 0.14) !important;
+            border: 1px solid rgba(245, 197, 66, 0.55) !important;
+            color: var(--krishna-gold) !important;
+            padding: 7px 20px !important;
+            border-radius: 999px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px !important;
+        }
+        #dia-about .saas_two_section_title h2 {
+            color: #ffffff !important;
+            font-size: 38px !important;
+            font-weight: 800 !important;
+            line-height: 1.25 !important;
+            letter-spacing: 0.4px;
+        }
+        #dia-about .saas_two_section_title h2 span {
+            color: var(--krishna-gold) !important;
+            font-weight: 700 !important;
+            font-size: 30px !important;
+            letter-spacing: 1.2px;
+        }
         .service_content_box {
             background: #ffffff !important;
             border-radius: 14px !important;
