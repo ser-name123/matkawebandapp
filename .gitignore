@@ -15,3 +15,7 @@ Thumbs.db
 # Logs
 *.log
 error_log
+
+# Firebase Service Account secret & token cache (upload directly to server, never commit)
+ajgamematka/system/application/config/firebase-service-account.json
+ajgamematka/system/application/cache/fcm_access_token.json

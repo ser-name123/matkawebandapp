@@ -163,5 +163,7 @@ interface Api {
     @POST("api-starline-game-rates")
     fun realstarlinegamerates(@Body Gamerates: JsonObject): Call<JsonObject>
 
+    @POST("api-save-fcm-token")
+    fun saveFcmToken(@Body body: JsonObject): Call<JsonObject>
 
 }

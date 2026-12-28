@@ -38,6 +38,37 @@ class Apicontroller extends MY_ApiController
                 'message' => 'FCM token saved successfully'
             ]));
     }
+
+    public function apiSaveFcmToken()
+    {
+        $json = file_get_contents('php://input');
+        $input_data = json_decode($json);
+        $app_key = isset($input_data->app_key) ? trim($input_data->app_key) : '';
+        $env_type = isset($input_data->env_type) ? trim($input_data->env_type) : '';
+        $data_json = array();
+
+        if ($this->checkRequestAuth($app_key, $env_type) != 0) {
+            $unique_token = isset($input_data->unique_token) ? trim($input_data->unique_token) : '';
+            $fcm_token = isset($input_data->fcm_token) ? trim($input_data->fcm_token) : '';
+            $user_id = $unique_token !== '' ? $this->getUserIdFromToken($unique_token) : 0;
+
+            if ($user_id && $fcm_token !== '') {
+                $this->db->where('user_id', $user_id)->update('tb_user', array(
+                    'fcm_token' => $fcm_token,
+                    'last_update' => date('Y-m-d H:i:s')
+                ));
+                $data_json['status'] = true;
+                $data_json['msg'] = 'FCM token updated';
+            } else {
+                $data_json['status'] = false;
+                $data_json['msg'] = 'Invalid user or token';
+            }
+        } else {
+            $data_json['status'] = false;
+            $data_json['msg'] = 'UnAuthorized request';
+        }
+        echo json_encode($data_json);
+    }
     
 	public function apiGetAppKey()
 	{

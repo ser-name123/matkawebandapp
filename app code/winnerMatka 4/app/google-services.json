@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92979300406",
+    "project_id": "firstproject-e85c8",
+    "storage_bucket": "firstproject-e85c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92979300406:android:9f363eb1dab13f5059f097",
+        "android_client_info": {
+          "package_name": "com.krishnagames.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZRWFb4e2Z8hNQupDjq41ARcEvIrCkoTI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

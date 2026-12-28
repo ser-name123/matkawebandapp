@@ -247,54 +247,89 @@ class Noticecontroller extends MY_AdminController {
 	{		
 		if($this->session->userdata('adminlogin') != 0)		
 		{			
-			$user_id = $this->input->post('user_id');			
-			$notice_title = $this->input->post('notice_title');			
-			$notification_content = $this->input->post('notification_content');						
-			if($user_id=='all')			
-			{				
-				$where = array('notification_status' => 1);			
-			}			
-			else			
-			{				
-				$where = array ('user_id' => $user_id,'notification_status' => 1);			
-			}			
-			$result = $this->Adminamodel->get_data($this->tb3,$where);	
-			if(count($result)<1)
-			{
-				$data['status'] = 'error';
-				$data['msg'] = $this->volanlib->error('No User found .');
+			$this->load->helper('firebase');
+			$user_id = trim((string)$this->input->post('user_id'));			
+			$notice_title = trim((string)$this->input->post('notice_title'));			
+			$notification_content = trim((string)$this->input->post('notification_content'));						
+
+			if ($notice_title === '' || $notification_content === '') {
+				echo json_encode(array(
+					'status' => 'error',
+					'msg' => $this->volanlib->error('Please enter both title and message.')
+				));
+				return;
 			}
-			else
-			{				
-				$msg='';				
-				foreach($result as $rs)			
-				{				
-					$where = array ('user_id' => $rs->user_id);	
-					$result = $this->Adminamodel->get_data($this->tb33,$where);	
-					$player_id='';				
-					if(count($result)>0)		
-					{					
-						foreach($result as $rs)
-						{						
-							$player_id.=','.$rs->player_id;
-						}
-						$player_id=trim($player_id,',');
-						$to = $player_id;
-						$img = base_url().'assets/img/noti_back.jpg'; 	
-						$type_id = '1';	
-						$this->volanlib->sendnotification($to, $notice_title, $notification_content, $img, $type_id);
-						$data['status'] = 'success';
-						$data['msg'] = $this->volanlib->success('Notification successfully send.');
-					}				
-					else				
-					{					
-						$data['status'] = 'error';					
-						$msg.='<br/>'.'Notification cant send to.'.$rs->user_name;	
-						$data['msg'] = $this->volanlib->error($msg);
-					}						
+
+			$now = date('Y-m-d H:i:s');
+			$fullMsg = $notice_title . ' - ' . $notification_content;
+
+			if ($user_id === 'all' || $user_id === '') {
+				// 1. Broadcast via FCM HTTP v1 topic "all_users" (instant delivery to all Android devices)
+				$fcmRes = send_fcm_to_topic('all_users', $notice_title, $notification_content, array(
+					'type' => 'broadcast'
+				));
+
+				// 2. Also save into in-app notification list for active users
+				$users = $this->db->select('user_id')->where('status', 1)->get($this->tb3)->result();
+				if (!empty($users)) {
+					$batch = array();
+					foreach ($users as $u) {
+						$batch[] = array(
+							'user_id' => (int)$u->user_id,
+							'bid_tx_id' => '',
+							'msg' => $fullMsg,
+							'insert_date' => $now,
+							'open_result_token' => '',
+							'close_result_token' => ''
+						);
+					}
+					$this->db->insert_batch('tb_user_notification', $batch);
 				}
-			}		
-				echo json_encode($data);		
+
+				if (!empty($fcmRes['ok'])) {
+					$data['status'] = 'success';
+					$data['msg'] = $this->volanlib->success('Broadcast notification sent successfully to all users.');
+				} else {
+					$err = isset($fcmRes['error']) ? $fcmRes['error'] : 'FCM send failed';
+					$data['status'] = 'error';
+					$data['msg'] = $this->volanlib->error('Notification error: ' . $err);
+				}
+			} else {
+				// Send to single user via FCM token + save to in-app notifications
+				$user = $this->db->select('user_id, user_name, fcm_token')->where('user_id', $user_id)->get($this->tb3)->row();
+				if (!$user) {
+					$data['status'] = 'error';
+					$data['msg'] = $this->volanlib->error('User not found.');
+				} else {
+					$this->db->insert('tb_user_notification', array(
+						'user_id' => (int)$user->user_id,
+						'bid_tx_id' => '',
+						'msg' => $fullMsg,
+						'insert_date' => $now,
+						'open_result_token' => '',
+						'close_result_token' => ''
+					));
+
+					if (!empty($user->fcm_token)) {
+						$fcmRes = send_fcm_to_user($user->fcm_token, $notice_title, $notification_content, array(
+							'type' => 'direct',
+							'user_id' => (string)$user->user_id
+						));
+						if (!empty($fcmRes['ok'])) {
+							$data['status'] = 'success';
+							$data['msg'] = $this->volanlib->success('Notification sent successfully to ' . $user->user_name . '.');
+						} else {
+							$data['status'] = 'error';
+							$data['msg'] = $this->volanlib->error('Saved in app, but push failed for ' . $user->user_name . '.');
+						}
+					} else {
+						$data['status'] = 'success';
+						$data['msg'] = $this->volanlib->success('Saved in-app notification for ' . $user->user_name . ' (user has not opened new app yet for push token).');
+					}
+				}
+			}
+
+			echo json_encode($data);		
 		}	
 	}			
 }

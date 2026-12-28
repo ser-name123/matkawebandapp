@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
+    id 'com.google.gms.google-services'
 }
 
 android {
@@ -8,11 +9,11 @@ android {
     compileSdkVersion 33
 
     defaultConfig {
-        applicationId "com.ajgames.app"
+        applicationId "com.krishnagames.app"
         minSdkVersion 22
         targetSdkVersion 35
-        versionCode 4
-        versionName "1.2.1"
+        versionCode 5
+        versionName "1.2.2"
         multiDexEnabled true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -71,5 +72,6 @@ dependencies {
     implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.23' //gif
     implementation 'com.squareup.okhttp3:logging-interceptor:3.10.0'
     implementation 'com.github.myinnos:AndroidScratchCard:v1.0'
+    implementation 'com.google.firebase:firebase-messaging:23.1.2'
 
 }

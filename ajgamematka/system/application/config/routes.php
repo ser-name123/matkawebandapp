@@ -479,6 +479,7 @@ $route['api-bid-history-data'] = "Apicontroller/apiBidHistoryData";
 $route['api-get-contact-details'] = "Apicontroller/apiGetContactDetails";
 $route['api-submit-contact-us'] = "Apicontroller/apiSubmitContactUs";
 $route['api-get-notification'] = "Apicontroller/apiGetNotification";
+$route['api-save-fcm-token'] = "Apicontroller/apiSaveFcmToken";
 $route['fcm-token-save'] = "Apicontroller/fcm_token_save";
 
 $route['api-wining-result'] = "Apicontroller/apiWiningResult";
