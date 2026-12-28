@@ -97,6 +97,7 @@ $route[admin . '/edit-notice/(:any)'] = "admin/Noticecontroller/editNotice";
 $route[admin . '/main-settings'] = "admin/Adminsettingcontroller/mainSettings";
 $route['add-admin-bank-detail'] = "admin/Adminsettingcontroller/addAdminBankDetail";
 $route['add-admin-upi-detail'] = "admin/Adminsettingcontroller/addAdminUpiDetail";
+$route[admin . '/upi-update-history'] = "admin/Adminsettingcontroller/upiUpdateHistory";
 $route['add-admin-upi-update-otp-check'] = "admin/Adminsettingcontroller/addAdminUpiUpdateOtpCheck";
 $route['add-app-link'] = "admin/Adminsettingcontroller/addAppLink";
 $route['add-admin-fix-values'] = "admin/Adminsettingcontroller/addAdminFixValues";

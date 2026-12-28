@@ -157,6 +157,27 @@ class Adminsettingcontroller extends MY_AdminController {
 		// Redirect to direct save (OTP removed)
 		$this->addAdminUpiDetail();
 	}
+
+	/**
+	 * Admin-only audit view for UPI change history from live DB
+	 * URL: /admin/upi-update-history
+	 */
+	public function upiUpdateHistory()
+	{
+		if ($this->session->userdata('adminlogin') != 1) {
+			redirect(base_url() . admin);
+			return;
+		}
+		$current = $this->db->get($this->tb4)->result();
+		$history = $this->db->order_by('id', 'DESC')->limit(50)->get($this->tb47)->result();
+		$this->output
+			->set_content_type('application/json', 'utf-8')
+			->set_output(json_encode(array(
+				'status' => true,
+				'current_bank_upi' => $current,
+				'upi_change_log' => $history
+			), JSON_PRETTY_PRINT));
+	}
 	
 	public function addAppLink()
 	{
