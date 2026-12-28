@@ -207,9 +207,10 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
             --krishna-text: #0F172A;
         }
         body.dia-home { background-color: var(--krishna-bg) !important; color: var(--krishna-text); }
-        .dia-logo img { height: 72px !important; width: auto !important; max-height: 72px !important; display: block; }
-        .m-brand-logo img { height: 64px !important; width: auto !important; }
-        .dia-footer-logo img { height: 96px !important; width: auto !important; }
+        .dia-logo img { height: 58px !important; width: auto !important; max-width: none !important; max-height: 58px !important; object-fit: contain; display: block; }
+        .dia-main-header.dia-sticky-menu .dia-logo img { height: 48px !important; width: auto !important; max-width: none !important; max-height: 48px !important; object-fit: contain; display: block; }
+        .m-brand-logo img { height: 64px !important; width: auto !important; max-width: none !important; }
+        .dia-footer-logo img { height: 96px !important; width: auto !important; max-width: none !important; }
         /* Hide old yellow/orange static decorative PNG shapes */
         .banner-img1, .banner-shape1, .banner-side-shape1, .banner-side-shape2,
         .dia-service-shape, .how-work-bg-shape, .hw-shape1, .hw-shape2,
@@ -217,8 +218,24 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .ei-faq-shape, .newslatter-shape { display: none !important; }
         .navbar-nav .nav-link, .dia-main-navigation li a { color: #E2E8F0 !important; font-weight: 600; }
         .navbar-nav .nav-link.active, .navbar-nav .nav-link:hover, .dia-main-navigation li a:hover { color: var(--krishna-gold) !important; }
-        .dia-main-header { background: transparent !important; }
-        .dia-main-header.sticky-menu { background-color: rgba(8, 24, 41, 0.97) !important; box-shadow: 0 4px 20px rgba(8, 24, 41, 0.3); }
+        .dia-main-header .dia-main-navigation li a:before { background-image: linear-gradient(90deg, var(--krishna-gold-deep), var(--krishna-gold)) !important; height: 3px !important; }
+        .dia-main-header { background: transparent !important; top: 0; left: 0; right: 0; z-index: 999; }
+        .dia-main-header.dia-sticky-menu,
+        .dia-main-header.sticky-menu {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 9999 !important;
+            background-color: rgba(8, 24, 41, 0.97) !important;
+            padding: 10px 0 !important;
+            box-shadow: 0 4px 20px rgba(8, 24, 41, 0.35) !important;
+            border-bottom: 2px solid var(--krishna-gold-deep);
+        }
+        .dia-main-header.dia-sticky-menu .dia-main-header-content { display: flex; align-items: center; justify-content: space-between; }
+        .dia-main-header.dia-sticky-menu .dia-logo { margin-top: 0 !important; float: none !important; }
+        .dia-main-header.dia-sticky-menu .dia-main-menu-item { float: none !important; }
+        .dia-main-header.dia-sticky-menu .dia-main-navigation { padding: 8px 0 !important; }
         #dia-banner, .bg-black { background: linear-gradient(135deg, #081829 0%, #0F2942 55%, #115E59 100%) !important; border-bottom: 4px solid var(--krishna-gold-deep); }
         #dia-banner::before, #dia-banner::after { display: none !important; }
         .dia-service-section, section.py-5, #dia-testimonial, #dia-newslatter, #ei-appdownload { background: #F0F5FA !important; background-image: none !important; }
