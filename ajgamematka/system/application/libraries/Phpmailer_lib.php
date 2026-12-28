@@ -24,15 +24,6 @@ class Phpmailer_lib
     public function sendMail($to, $subject, $message)
     {
         $this->lastError = '';
-        $smtpUser = getenv('SMTP_USER') ?: 'matkakrishna94@gmail.com';
-        $smtpPass = getenv('SMTP_PASS') ?: 'edlxhiapmqebaibr';
-        $smtpHost = getenv('SMTP_HOST') ?: 'smtp.gmail.com';
-
-        $attempts = array(
-            array('port' => 465, 'secure' => 'ssl'),
-            array('port' => 587, 'secure' => 'tls')
-        );
-
         $html = '<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>' . htmlspecialchars($subject) . '</title></head>
@@ -64,6 +55,44 @@ class Phpmailer_lib
 </body>
 </html>';
 
+        // 1. Primary: HTTPS Google Apps Script relay (port 443 — works on Render/cloud hosts where SMTP is blocked)
+        $webhookUrl = getenv('EMAIL_WEBHOOK_URL') ?: 'https://script.google.com/macros/s/AKfycbzj9mhWh0NsscMC5m2GwZBikqv2kjZaWJf1AQ7cXjpaq9rKkWRUzwH_Xb7chpXluxI/exec';
+        if (!empty($webhookUrl)) {
+            $ch = curl_init($webhookUrl);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'secret'  => 'km_otp_9x4k2m7p',
+                'to'      => $to,
+                'subject' => $subject,
+                'html'    => $html
+            )));
+            $resp = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr = curl_error($ch);
+            curl_close($ch);
+
+            if (!$curlErr && $httpCode >= 200 && $httpCode < 300) {
+                $decoded = json_decode($resp, true);
+                if (is_array($decoded) && !empty($decoded['ok'])) {
+                    return true;
+                }
+            }
+            $this->lastError = 'HTTPS Mailer (' . $httpCode . '): ' . ($curlErr ?: substr((string)$resp, 0, 120));
+            log_message('error', 'PHPMailer HTTPS relay error: ' . $this->lastError);
+        }
+
+        // 2. Fallback: Direct Gmail SMTP (for local XAMPP)
+        $smtpUser = getenv('SMTP_USER') ?: 'matkakrishna94@gmail.com';
+        $smtpPass = getenv('SMTP_PASS') ?: 'edlxhiapmqebaibr';
+        $smtpHost = getenv('SMTP_HOST') ?: 'smtp.gmail.com';
+        $attempts = array(
+            array('port' => 465, 'secure' => 'ssl'),
+            array('port' => 587, 'secure' => 'tls')
+        );
         $altBody = strip_tags(str_replace(array('<br>', '<br/>', '<br />', '</p>'), "\n", $message));
 
         foreach ($attempts as $cfg) {
