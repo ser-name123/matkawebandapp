@@ -247,15 +247,46 @@ In the end, your card will appear like= (2, 5, and 6 x 3) X (2, 4, and, 8 x3)"
         .dia-section-title h2, .eight-section-title h2 { color: var(--krishna-navy) !important; }
         .eight-section-title h2 span, .dia-section-title h2 b { color: var(--krishna-teal) !important; }
         .eight-section-title .eg-title-tag { color: var(--krishna-navy) !important; }
-        .dia-service-more a, .service_read_more a {
+        .dia-service-more a {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 700;
             background: linear-gradient(135deg, #0F2942 0%, #0D9488 100%) !important;
             color: #ffffff !important;
             border: 1px solid var(--krishna-gold-deep);
             box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
+            transition: all 0.25s ease;
         }
-        .dia-service-more a:hover, .service_read_more a:hover {
+        .dia-service-more a:hover {
             background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%) !important;
             color: #081829 !important;
+            transform: translateY(-2px);
+        }
+        .service_read_more {
+            margin-top: 32px !important;
+            padding-bottom: 12px !important;
+        }
+        .service_read_more a {
+            display: inline-block !important;
+            padding: 15px 40px !important;
+            border-radius: 50px !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.4px;
+            text-decoration: none !important;
+            background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%) !important;
+            color: #081829 !important;
+            border: 2px solid #FDE68A !important;
+            box-shadow: 0 10px 26px rgba(245, 197, 66, 0.35) !important;
+            transition: all 0.25s ease !important;
+        }
+        .service_read_more a:hover {
+            background: #ffffff !important;
+            color: #081829 !important;
+            border-color: var(--krishna-gold) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 255, 255, 0.25) !important;
         }
         .eg-how-work-section { background-color: var(--krishna-bg); }
         .eg-how-work-icon-text .scroller-no {
