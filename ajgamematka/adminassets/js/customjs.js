@@ -1973,82 +1973,137 @@ jQuery(function ($) {
 		$('#withdrawFundModel').modal('show');
 	});
 
-	$(document).on('submit', '#withdrawapproveFrm', function (e) {
+	function submitWithdrawApproveForm(formEl, otpCode) {
+		var fd = new FormData(formEl);
+		if (otpCode) {
+			fd.append('withdraw_otp', otpCode);
+			$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+			$("#fundOtpErr").hide().text("");
+		}
 		$("#submitBtn").attr("disabled", true);
-		var changeBtn = $("#submitBtn").html();
-		$("#submitBtn").html("Submitting..");
+		var changeBtn = "Submit";
+		$("#submitBtn").html(otpCode ? "Verifying.." : "Sending OTP..");
 		$.ajax({
 			url: base_url + 'approve-withdraw-request',
 			type: 'POST',
-			data: new FormData(this),
+			data: fd,
 			processData: false,
 			contentType: false,
 			dataType: "json",
 			success: function (data) {
-				if (data.status == "success") {
+				$("#submitBtn").attr("disabled", false).html(changeBtn);
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (data.status == "otp_required") {
+					pendingFundOtpAction = { type: 'withdraw_approve', form: formEl };
+					$('#requestApproveModel').modal('hide');
+					$('#fundOtpTitle').text('Verify OTP — Approve Withdraw Request');
+					$('#fundOtpInfo').text(data.msg);
+					$('#fund_otp_input').val('');
+					$('#fundOtpErr').hide();
+					$('#fundOtpModal').modal('show');
+					setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+				} else if (data.status == "otp_error") {
+					$('#fundOtpErr').text(data.msg).show();
+				} else if (data.status == "success") {
+					pendingFundOtpAction = null;
+					$('#fundOtpModal').modal('hide');
 					$('#alert_msg_manager').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
 					$("#status").html('<badge class="badge badge-success">' + data.request_status + '</badge>');
 					$("#accept").attr("disabled", true);
 					$("#reject").attr("disabled", true);
 					location.reload();
 					window.setTimeout(function () {
-						$('#requestApproveModel').modal('hide')
+						$('#requestApproveModel').modal('hide');
 					}, 1000);
 				} else {
-					$("#alert_msg_manager").html(data.msg);
-					$("#alert_msg_manager").fadeIn('slow').delay(2500).fadeOut('slow');
-					$("#submitBtn").attr("disabled", false);
-					$("#submitBtn").html(changeBtn);
+					$('#fundOtpModal').modal('hide');
+					$("#alert_msg_manager").html(data.msg).fadeIn('slow').delay(2500).fadeOut('slow');
 				}
-
 			},
 			error: function (jqXHR, exception) {
 				var msg = valid.ajaxError(jqXHR, exception);
-				$("#alert_msg_manager").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
-				$("#submitBtn").attr("disabled", false);
-				$("#submitBtn").html(changeBtn);
+				$("#submitBtn").attr("disabled", false).html(changeBtn);
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (otpCode) {
+					$('#fundOtpErr').text(msg).show();
+				} else {
+					$("#alert_msg_manager").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
+				}
 			}
 		});
-		e.preventDefault();
-	});
+	}
 
-	$(document).on('submit', '#withdrawRejectFrm', function (e) {
+	function submitWithdrawRejectForm(formEl, otpCode) {
+		var fd = new FormData(formEl);
+		if (otpCode) {
+			fd.append('withdraw_otp', otpCode);
+			$("#confirmFundOtpBtn").attr("disabled", true).html("Verifying..");
+			$("#fundOtpErr").hide().text("");
+		}
 		$("#submitBtnReject").attr("disabled", true);
-		var changeBtn = $("#submitBtnReject").html();
-		$("#submitBtnReject").html("Submitting..");
+		var changeBtn = "Submit";
+		$("#submitBtnReject").html(otpCode ? "Verifying.." : "Sending OTP..");
 		$.ajax({
 			url: base_url + 'reject-withdraw-request',
 			type: 'POST',
-			data: new FormData(this),
+			data: fd,
 			processData: false,
 			contentType: false,
 			dataType: "json",
 			success: function (data) {
-				if (data.status == "success") {
+				$("#submitBtnReject").attr("disabled", false).html(changeBtn);
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (data.status == "otp_required") {
+					pendingFundOtpAction = { type: 'withdraw_reject', form: formEl };
+					$('#requestRejectModel').modal('hide');
+					$('#fundOtpTitle').text('Verify OTP — Reject Withdraw Request');
+					$('#fundOtpInfo').text(data.msg);
+					$('#fund_otp_input').val('');
+					$('#fundOtpErr').hide();
+					$('#fundOtpModal').modal('show');
+					setTimeout(function () { $('#fund_otp_input').focus(); }, 300);
+				} else if (data.status == "otp_error") {
+					$('#fundOtpErr').text(data.msg).show();
+				} else if (data.status == "success") {
+					pendingFundOtpAction = null;
+					$('#fundOtpModal').modal('hide');
 					$('#alert_msg').html(data.msg).fadeIn('slow').delay(2000).fadeOut('slow');
-					$("#status").html('<badge class="badge badge-success">' + data.request_status + '</badge>');
+					$("#status").html('<badge class="badge badge-danger">' + data.request_status + '</badge>');
 					$("#accept").attr("disabled", true);
 					$("#reject").attr("disabled", true);
 					location.reload();
 					window.setTimeout(function () {
-						$('#requestRejectModel').modal('hide')
+						$('#requestRejectModel').modal('hide');
 					}, 1000);
 				} else {
-					$("#alert_msg").html(data.msg);
-					$("#alert_msg").fadeIn('slow').delay(2500).fadeOut('slow');
-					$("#submitBtnReject").attr("disabled", false);
-					$("#submitBtnReject").html(changeBtn);
+					$('#fundOtpModal').modal('hide');
+					$("#alert_msg").html(data.msg).fadeIn('slow').delay(2500).fadeOut('slow');
 				}
-
 			},
 			error: function (jqXHR, exception) {
 				var msg = valid.ajaxError(jqXHR, exception);
-				$("#alert_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
-				$("#submitBtnReject").attr("disabled", false);
-				$("#submitBtnReject").html(changeBtn);
+				$("#submitBtnReject").attr("disabled", false).html(changeBtn);
+				$("#confirmFundOtpBtn").attr("disabled", false).html("Verify OTP & Confirm");
+				if (otpCode) {
+					$('#fundOtpErr').text(msg).show();
+				} else {
+					$("#alert_msg").html(valid.error(msg)).fadeIn('slow').delay(5000).fadeOut('slow');
+				}
 			}
 		});
+	}
+
+	window.submitWithdrawApproveForm = submitWithdrawApproveForm;
+	window.submitWithdrawRejectForm = submitWithdrawRejectForm;
+
+	$(document).on('submit', '#withdrawapproveFrm', function (e) {
 		e.preventDefault();
+		submitWithdrawApproveForm(this, '');
+	});
+
+	$(document).on('submit', '#withdrawRejectFrm', function (e) {
+		e.preventDefault();
+		submitWithdrawRejectForm(this, '');
 	});
 
 	$(document).on('submit', '#addFundFrm', function (e) {
@@ -5921,8 +5976,12 @@ $(document).on('click', '#confirmFundOtpBtn', function () {
 	}
 	if (pendingFundOtpAction.type === 'accept') {
 		accept_request(pendingFundOtpAction.id, otp);
-	} else {
+	} else if (pendingFundOtpAction.type === 'reject') {
 		reject_request(pendingFundOtpAction.id, otp);
+	} else if (pendingFundOtpAction.type === 'withdraw_approve') {
+		window.submitWithdrawApproveForm(pendingFundOtpAction.form, otp);
+	} else if (pendingFundOtpAction.type === 'withdraw_reject') {
+		window.submitWithdrawRejectForm(pendingFundOtpAction.form, otp);
 	}
 });
 
@@ -5939,8 +5998,12 @@ $(document).on('click', '#resendFundOtpBtn', function () {
 	$btn.text('Sending..').css('pointer-events', 'none');
 	if (pendingFundOtpAction.type === 'accept') {
 		accept_request(pendingFundOtpAction.id, '');
-	} else {
+	} else if (pendingFundOtpAction.type === 'reject') {
 		reject_request(pendingFundOtpAction.id, '');
+	} else if (pendingFundOtpAction.type === 'withdraw_approve') {
+		window.submitWithdrawApproveForm(pendingFundOtpAction.form, '');
+	} else if (pendingFundOtpAction.type === 'withdraw_reject') {
+		window.submitWithdrawRejectForm(pendingFundOtpAction.form, '');
 	}
 	setTimeout(function () { $btn.text('Resend OTP').css('pointer-events', 'auto'); }, 3000);
 });

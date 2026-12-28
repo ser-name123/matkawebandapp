@@ -193,6 +193,7 @@ class WithdrawRequestcontroller extends MY_AdminController {
 	public function approveWithdrawRequest()
 	{
 		$withdraw_req_id = trim($this->input->post('withdraw_req_id'));
+		if (!$this->requireWithdrawOtp('Approve', $withdraw_req_id)) return;
 		$remark = trim($this->input->post('remark'));
 		$file='';
 		if(isset($_FILES['file']['tmp_name']) && $_FILES['file']['tmp_name']!='')
@@ -247,6 +248,7 @@ class WithdrawRequestcontroller extends MY_AdminController {
 	public function rejectWithdrawRequest()
 	{
 		$withdraw_req_id = trim($this->input->post('withdraw_req_id'));
+		if (!$this->requireWithdrawOtp('Reject', $withdraw_req_id)) return;
 		$remark = trim($this->input->post('remark'));
 		$where = array('withdraw_request_id'=>$withdraw_req_id);
 		$result = $this->Adminamodel->get_data_row($this->tb11,$where);
@@ -296,5 +298,95 @@ class WithdrawRequestcontroller extends MY_AdminController {
 		$data['request_status'] = 'Rejected';
 		$data['msg'] = $this->volanlib->success('Withdraw Request Rejected successfully.');
 		echo json_encode($data);
+	}
+
+	/**
+	 * Enforce 6-digit Email OTP (sent to kalallalit369@gmail.com) before Approving or Rejecting a Withdraw Request
+	 */
+	private function requireWithdrawOtp($actionLabel, $withdraw_req_id)
+	{
+		$enteredOtp = trim((string)$this->input->post('withdraw_otp'));
+		$otpEmail = 'kalallalit369@gmail.com';
+		$reqId = (string)$withdraw_req_id;
+
+		if ($enteredOtp === '') {
+			$req = $this->db->where('withdraw_request_id', $withdraw_req_id)->get($this->tb11)->row();
+			$amtText = ($req && isset($req->request_amount)) ? '₹' . $req->request_amount : '';
+			$reqNo = ($req && isset($req->request_number)) ? $req->request_number : ('#' . $reqId);
+			$userName = '';
+			if ($req && !empty($req->user_id)) {
+				$u = $this->db->select('user_name, mobile')->where('user_id', $req->user_id)->get($this->tb3)->row();
+				if ($u) {
+					$userName = $u->user_name . ' (' . $u->mobile . ')';
+				}
+			}
+
+			$otp = (string)random_int(100000, 999999);
+			$this->session->set_userdata('withdraw_otp_code', $otp);
+			$this->session->set_userdata('withdraw_otp_exp', time() + 300);
+			$this->session->set_userdata('withdraw_otp_attempts', 0);
+			$this->session->set_userdata('withdraw_otp_req_id', $reqId);
+			$this->session->set_userdata('withdraw_otp_action', $actionLabel);
+
+			$this->load->library('phpmailer_lib');
+			$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'Unknown';
+			$time = date('d M Y, h:i:s A');
+			$summary = $actionLabel . ' Withdraw Request ' . $amtText . ' (' . htmlspecialchars($reqNo) . ')';
+			$msg = '
+				<p style="margin:0 0 12px;">Hello <strong>Admin</strong>,</p>
+				<p style="margin:0 0 12px;">Confirmation OTP to <strong>' . $summary . '</strong>' . ($userName !== '' ? ' for <strong>' . htmlspecialchars($userName) . '</strong>' : '') . ':</p>
+				<div style="text-align:center;margin:20px 0;">
+					<span style="display:inline-block;background:#081829;color:#F5C542;font-size:30px;font-weight:800;letter-spacing:8px;padding:14px 28px;border-radius:10px;border:2px solid #D4AF37;">' . $otp . '</span>
+				</div>
+				<p style="margin:0 0 8px;font-size:13px;color:#475569;">This OTP is valid for <strong>5 minutes</strong>. Verify payout details before approving.</p>
+				<p style="margin:0;font-size:12px;color:#64748B;">Time: ' . $time . ' IST | IP: ' . htmlspecialchars($ip) . '</p>
+			';
+
+			if ($this->phpmailer_lib->sendMail($otpEmail, 'Withdraw Request ' . $actionLabel . ' OTP (' . $amtText . ') - Krishna Admin', $msg)) {
+				echo json_encode(array(
+					'status' => 'otp_required',
+					'msg' => '6-digit OTP sent to kal***@gmail.com to ' . strtolower($actionLabel) . ' withdraw ' . $amtText . ' (' . $reqNo . ').'
+				));
+			} else {
+				echo json_encode(array(
+					'status' => 'error',
+					'msg' => $this->volanlib->error('Failed to send verification OTP email. Please try again.')
+				));
+			}
+			return false;
+		}
+
+		$savedOtp = (string)$this->session->userdata('withdraw_otp_code');
+		$exp = (int)$this->session->userdata('withdraw_otp_exp');
+		$attempts = (int)$this->session->userdata('withdraw_otp_attempts');
+		$savedReqId = (string)$this->session->userdata('withdraw_otp_req_id');
+		$savedAction = (string)$this->session->userdata('withdraw_otp_action');
+
+		if ($savedOtp === '' || time() > $exp) {
+			$this->session->unset_userdata('withdraw_otp_code');
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'OTP expired. Please click Resend OTP.'));
+			return false;
+		}
+		if ($attempts >= 5) {
+			$this->session->unset_userdata('withdraw_otp_code');
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'Too many invalid attempts. Please click Resend OTP.'));
+			return false;
+		}
+		if ($savedReqId !== $reqId || $savedAction !== $actionLabel) {
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'OTP does not match this withdraw request. Please resend OTP.'));
+			return false;
+		}
+		if (!hash_equals($savedOtp, $enteredOtp)) {
+			$this->session->set_userdata('withdraw_otp_attempts', $attempts + 1);
+			echo json_encode(array('status' => 'otp_error', 'msg' => 'Invalid OTP. Please check your email and try again.'));
+			return false;
+		}
+
+		$this->session->unset_userdata('withdraw_otp_code');
+		$this->session->unset_userdata('withdraw_otp_exp');
+		$this->session->unset_userdata('withdraw_otp_attempts');
+		$this->session->unset_userdata('withdraw_otp_req_id');
+		$this->session->unset_userdata('withdraw_otp_action');
+		return true;
 	}
 }
