@@ -272,6 +272,42 @@ class Resultwebhook extends CI_Controller
     }
 
     /**
+     * View recent webhook logs (secret-protected)
+     * URL: /api/result-webhook-logs/{secret}
+     */
+    public function viewLogs($token = null)
+    {
+        if (!$this->authorizeRequest($token)) {
+            return $this->jsonResponse(401, array(
+                'status' => false,
+                'message' => 'Unauthorized'
+            ));
+        }
+
+        $logFile = APPPATH . 'logs/result_webhook.log';
+        if (!file_exists($logFile)) {
+            return $this->jsonResponse(200, array(
+                'status' => true,
+                'count' => 0,
+                'logs' => array(),
+                'message' => 'No webhook callbacks received yet.'
+            ));
+        }
+
+        $lines = @file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($lines)) {
+            $lines = array();
+        }
+        $recent = array_slice($lines, -50);
+
+        return $this->jsonResponse(200, array(
+            'status' => true,
+            'count' => count($recent),
+            'logs' => array_reverse($recent)
+        ));
+    }
+
+    /**
      * Validate webhook secret via path segment, ?key= query param, or X-Webhook-Secret header
      */
     private function authorizeRequest($pathToken = null)

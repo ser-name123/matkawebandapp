@@ -633,3 +633,4 @@ $route['api/delhi-market-callback'] = "api/Resultwebhook/delhiMarketCallback";
 $route['api/delhi-market-callback/(:any)'] = "api/Resultwebhook/delhiMarketCallback/$1";
 $route['api/maharashtra-market-callback'] = "api/Resultwebhook/maharashtraMarketCallback";
 $route['api/maharashtra-market-callback/(:any)'] = "api/Resultwebhook/maharashtraMarketCallback/$1";
+$route['api/result-webhook-logs/(:any)'] = "api/Resultwebhook/viewLogs/$1";
