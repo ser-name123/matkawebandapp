@@ -2085,10 +2085,16 @@ class Apicontroller extends MY_ApiController
 				if ($rs->market_status == 0) {
 					$rs->msg = 'Market closed';
 					$rs->msg_status = 2;
+				} else if (strlen(trim((string)$close_number)) === 3) {
+					$rs->msg = 'Betting is closed for today';
+					$rs->msg_status = 2;
 				} else {
 					$data = $this->getMsgAccordingToTime($rs->open_time, $rs->close_time);
 					$rs->msg = $data['msg'];
 					$rs->msg_status = $data['msg_status'];
+					if (strlen(trim((string)$open_number)) === 3 && (int)$rs->msg_status === 1) {
+						$rs->msg = 'Betting is Running for Close';
+					}
 				}
 
 
@@ -2448,6 +2454,46 @@ class Apicontroller extends MY_ApiController
 					}
 				}
 				$msg = $data['msg'];
+			}
+
+			// Immediately block betting if today's Open/Close result is already published
+			$todayResRow = $this->db
+				->where('game_id', $game_id)
+				->where('result_date', date('Y-m-d'))
+				->get($this->tb21)
+				->row();
+			if ($todayResRow) {
+				$hasOpenRes = (strlen(trim((string)$todayResRow->open_number)) === 3);
+				$hasCloseRes = (strlen(trim((string)$todayResRow->close_number)) === 3);
+				if ($hasCloseRes) {
+					echo json_encode(array(
+						'msg' => 'Sorry Betting Is Closed (Result already declared)',
+						'game_status' => 2,
+						'status' => false
+					));
+					die;
+				}
+				if ($hasOpenRes) {
+					$isOpenOnlyGame = in_array($pana, array('Jodi Digit', 'Full Sangam', 'Half Sangam', 'हाफ संगम', 'फुल संगम'), true);
+					$hasOpenItem = (strtolower(trim((string)$session)) === 'open');
+					if (!$hasOpenItem && is_array($bid_result)) {
+						foreach ($bid_result as $brItem) {
+							$brSess = is_object($brItem) && isset($brItem->session) ? $brItem->session : (is_array($brItem) && isset($brItem['session']) ? $brItem['session'] : '');
+							if (strtolower(trim((string)$brSess)) === 'open') {
+								$hasOpenItem = true;
+								break;
+							}
+						}
+					}
+					if ($isOpenOnlyGame || $hasOpenItem) {
+						echo json_encode(array(
+							'msg' => 'Sorry Open Betting Is Closed (Open result already declared)',
+							'game_status' => 2,
+							'status' => false
+						));
+						die;
+					}
+				}
 			}
 
 			if ($game_status == 1) {
@@ -2946,7 +2992,15 @@ class Apicontroller extends MY_ApiController
 
 					$open = new DateTime($saat->format('Y-m-d ') . $rs->open_time);
 
-					if (($saat > $open)) {
+					// Also close Open betting immediately if today's Open or Close result is already published
+					$resRow = $this->db
+						->where('game_id', $game_id)
+						->where('result_date', date('Y-m-d'))
+						->get($this->tb21)
+						->row();
+					$resultAlreadyOut = ($resRow && (strlen(trim((string)$resRow->open_number)) === 3 || strlen(trim((string)$resRow->close_number)) === 3));
+
+					if (($saat > $open) || $resultAlreadyOut) {
 						$data_json['msg'] = 'Sorry Betting Is closed.';
 						$data_json['game_status'] = 2;
 						$data['status'] = false;
@@ -3219,6 +3273,9 @@ class Apicontroller extends MY_ApiController
 
 				if ($rs->market_status == 0) {
 					$rs->msg = 'Market closed';
+					$rs->msg_status = 2;
+				} else if (trim((string)$open_number) !== '') {
+					$rs->msg = 'Betting is closed for today';
 					$rs->msg_status = 2;
 				} else {
 					$data = $this->getMsgAccordingToOpenTime($rs->open_time);
@@ -4558,6 +4615,9 @@ class Apicontroller extends MY_ApiController
 				if ($rs->market_status == 0) {
 					$rs->msg = 'Market closed';
 					$rs->msg_status = 2;
+				} else if (trim((string)$open_number) !== '') {
+					$rs->msg = 'Betting is closed for today';
+					$rs->msg_status = 2;
 				} else {
 					$data = $this->getMsgAccordingToOpenTime($rs->open_time);
 					$rs->msg = $data['msg'];
@@ -4711,6 +4771,21 @@ class Apicontroller extends MY_ApiController
 				$data = $this->checkGameOpenStatus($rs->open_time);
 				$game_status = $data['game_status'];
 				$msg = $data['msg'];
+			}
+
+			// Immediately block Gali-Disawar betting if today's result is already published
+			$galiResRow = $this->db
+				->where('game_id', $game_id)
+				->where('result_date', date('Y-m-d'))
+				->get($this->tb45)
+				->row();
+			if ($galiResRow && trim((string)$galiResRow->open_number) !== '') {
+				echo json_encode(array(
+					'msg' => 'Sorry Betting Is Closed (Result already declared)',
+					'game_status' => 2,
+					'status' => false
+				));
+				die;
 			}
 
 			if ($game_status == 1) {
