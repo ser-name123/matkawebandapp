@@ -2618,25 +2618,27 @@ class Apicontroller extends MY_ApiController
 				foreach ($result as $row) {
 					$key = $row->game_id . '_' . $row->raw_bid_date;
 					$rr = isset($res_map[$key]) ? $res_map[$key] : null;
-					$open_dec = ($rr && (int)$rr->open_decleare_status === 1 && strlen(trim($rr->open_number)) === 3);
-					$close_dec = ($rr && (int)$rr->close_decleare_status === 1 && strlen(trim($rr->close_number)) === 3);
+					$open_has = ($rr && strlen(trim($rr->open_number)) === 3);
+					$close_has = ($rr && strlen(trim($rr->close_number)) === 3);
+					$open_dec = ($open_has && (int)$rr->open_decleare_status === 1);
+					$close_dec = ($close_has && (int)$rr->close_decleare_status === 1);
 
-					// Format declared result string (e.g. 679-28-350 or 679-2*-***)
+					// Format result string as soon as auto-saved or declared (e.g. 678-12-589 or 370-0*-***)
 					$open_str = '***';
 					$open_ank = '*';
 					$close_str = '***';
 					$close_ank = '*';
-					if ($open_dec) {
+					if ($open_has) {
 						$on = trim($rr->open_number);
 						$open_str = $on;
 						$open_ank = (string)(((int)$on[0] + (int)$on[1] + (int)$on[2]) % 10);
 					}
-					if ($close_dec) {
+					if ($close_has) {
 						$cn = trim($rr->close_number);
 						$close_str = $cn;
 						$close_ank = (string)(((int)$cn[0] + (int)$cn[1] + (int)$cn[2]) % 10);
 					}
-					if ($open_dec || $close_dec) {
+					if ($open_has || $close_has) {
 						$row->result_number = $open_str . '-' . $open_ank . $close_ank . '-' . $close_str;
 					} else {
 						$row->result_number = 'Waiting for Result';
