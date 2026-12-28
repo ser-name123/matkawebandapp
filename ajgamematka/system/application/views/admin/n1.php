@@ -11,6 +11,27 @@
 
 				  <h4 class="card-title"><?php if(isset($banner_title2)) echo $banner_title2;?></h4>
 
+				  <?php if ($this->session->flashdata('fcm_upload_success')): ?>
+					<div class="alert alert-success"><?php echo $this->session->flashdata('fcm_upload_success'); ?></div>
+				  <?php endif; ?>
+				  <?php if ($this->session->flashdata('fcm_upload_error')): ?>
+					<div class="alert alert-danger"><?php echo $this->session->flashdata('fcm_upload_error'); ?></div>
+				  <?php endif; ?>
+
+				  <?php if (empty($fcm_configured)): ?>
+					<div class="alert alert-warning" style="border-left:4px solid #f59e0b;">
+						<strong>One-Time Setup Required:</strong> Upload <code>firebase-service-account.json</code> to enable live Push Notifications.
+						<form action="<?php echo base_url('upload-firebase-key'); ?>" method="post" enctype="multipart/form-data" class="mt-2 d-flex align-items-center" style="gap:8px;">
+							<input type="file" name="firebase_json" accept=".json,application/json" class="form-control-file" required />
+							<button type="submit" class="btn btn-sm btn-warning">Upload Key</button>
+						</form>
+					</div>
+				  <?php else: ?>
+					<div class="mb-3">
+						<span class="badge badge-success" style="font-size:12px;padding:6px 10px;">Firebase Push Connected &#10003;</span>
+					</div>
+				  <?php endif; ?>
+
 				<form id="sendNotificationFrm" name="sendNotificationFrm" method="post" >
 
 

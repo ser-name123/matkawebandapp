@@ -355,6 +355,7 @@ $route[admin . '/view-tips/(:any)'] = "admin/Dashboardcontroller/viewTips";
 
 $route[admin . '/send-notification'] = "admin/Noticecontroller/sendNotification";
 $route['user-send-notification'] = "admin/Noticecontroller/userSendNotification";
+$route['upload-firebase-key'] = "admin/Noticecontroller/uploadFirebaseKey";
 
 //customer Sell Report
 $route[admin . '/customer-sell-report'] = "admin/Customersellcontroller/customerSellReport";

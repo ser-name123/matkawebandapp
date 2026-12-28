@@ -167,6 +167,7 @@ class Noticecontroller extends MY_AdminController {
 			$by='user_name';		
 			$result = $this->Adminamodel->get_data_latest_where_asc($this->tb3,$by,$where);	
 			$this->data['user_result'] = $result;		
+			$this->data['fcm_configured'] = file_exists(APPPATH . 'config/firebase-service-account.json');
 			$this->middle = 'admin/n1'; 		
 			$this->layout();		
 		}
@@ -332,4 +333,37 @@ class Noticecontroller extends MY_AdminController {
 			echo json_encode($data);		
 		}	
 	}			
+
+	public function uploadFirebaseKey()
+	{
+		if ($this->session->userdata('adminlogin') != 1) {
+			redirect(base_url() . admin);
+			return;
+		}
+
+		if (empty($_FILES['firebase_json']['tmp_name'])) {
+			$this->session->set_flashdata('fcm_upload_error', 'Please select the firebase-service-account.json file.');
+			redirect(base_url() . admin . '/send-notification');
+			return;
+		}
+
+		$raw = @file_get_contents($_FILES['firebase_json']['tmp_name']);
+		$decoded = json_decode($raw, true);
+		if (!is_array($decoded) || empty($decoded['project_id']) || empty($decoded['private_key']) || empty($decoded['client_email'])) {
+			$this->session->set_flashdata('fcm_upload_error', 'Invalid Firebase Service Account JSON file.');
+			redirect(base_url() . admin . '/send-notification');
+			return;
+		}
+
+		$targetPath = APPPATH . 'config/firebase-service-account.json';
+		if (@file_put_contents($targetPath, $raw, LOCK_EX) === false) {
+			$this->session->set_flashdata('fcm_upload_error', 'Could not write key file to server config folder.');
+			redirect(base_url() . admin . '/send-notification');
+			return;
+		}
+
+		@unlink(APPPATH . 'cache/fcm_access_token.json');
+		$this->session->set_flashdata('fcm_upload_success', 'Firebase Push Key uploaded and connected (' . htmlspecialchars($decoded['project_id']) . ')!');
+		redirect(base_url() . admin . '/send-notification');
+	}
 }
