@@ -1594,20 +1594,131 @@ class Adminapicontroller extends MY_AdminController
         }
         $rows = $this->db->order_by('agent_id', 'DESC')->get('tb_agents')->result();
         $list = array();
+        $totalWallet = 0.0;
+        $totalPlayers = 0;
+        $totalBidVol = 0.0;
+        $totalEstComm = 0.0;
+        $activeCount = 0;
+
         foreach ($rows as $a) {
             $pCount = (int)$this->db->where('agent_id', $a->agent_id)->count_all_results($this->tb3);
+            $bidRow = $this->db->query(
+                "SELECT COALESCE(SUM(b.points), 0) AS total_pts FROM tb_bid_history b INNER JOIN tb_user u ON u.user_id = b.user_id WHERE u.agent_id = ?",
+                array((int)$a->agent_id)
+            )->row();
+            $bidVol = (float)($bidRow->total_pts ?? 0);
+            $commPct = (float)($a->commission_percent ?? 0);
+            $estComm = ($bidVol * $commPct) / 100.0;
+            $wBal = (float)($a->wallet_balance ?? 0);
+            $st = (int)($a->status ?? 1);
+
+            if ($st === 1) $activeCount++;
+            $totalWallet += $wBal;
+            $totalPlayers += $pCount;
+            $totalBidVol += $bidVol;
+            $totalEstComm += $estComm;
+
             $list[] = array(
                 'agent_id' => (int)$a->agent_id,
                 'full_name' => (string)($a->full_name ?? ''),
                 'username' => (string)($a->username ?? ''),
-                'mobile' => (string)($a->mobile ?? ''),
-                'wallet_balance' => (float)($a->wallet_balance ?? 0),
-                'commission_percent' => (float)($a->commission_percent ?? 0),
+                'mobile' => (string)($a->phone ?? ''),
+                'email' => (string)($a->email ?? ''),
+                'referral_code' => (string)($a->referral_code ?? ''),
+                'wallet_balance' => $wBal,
+                'commission_percent' => $commPct,
                 'player_count' => $pCount,
-                'status' => (int)($a->status ?? 1)
+                'bid_volume' => round($bidVol, 2),
+                'est_commission' => round($estComm, 2),
+                'status' => $st
             );
         }
-        $this->respond(true, 'Agents loaded', array('agents' => $list));
+        $this->respond(true, 'Agents loaded', array(
+            'summary' => array(
+                'total_agents' => count($list),
+                'active_agents' => $activeCount,
+                'total_wallet' => round($totalWallet, 2),
+                'total_players' => $totalPlayers,
+                'total_bid_volume' => round($totalBidVol, 2),
+                'total_est_commission' => round($totalEstComm, 2)
+            ),
+            'agents' => $list
+        ));
+    }
+
+    public function agentCreate()
+    {
+        $admin = $this->requireAuth();
+        $fullName = $this->param('full_name');
+        $username = $this->param('username');
+        $phone = $this->param('phone');
+        $password = $this->param('password');
+        $comm = (float)$this->param('commission_percent', 0);
+        $wallet = (float)$this->param('wallet_balance', 0);
+
+        if ($fullName === '' || $username === '' || $password === '') {
+            $this->respond(false, 'Full Name, Username, and Password are required.');
+        }
+        if ($this->db->where('username', $username)->get('tb_agents')->row()) {
+            $this->respond(false, 'Username already exists.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $this->db->insert('tb_agents', array(
+            'full_name' => $fullName,
+            'username' => $username,
+            'phone' => $phone,
+            'email' => '',
+            'password' => $this->encType($password),
+            'commission_percent' => max(0, min(100, $comm)),
+            'wallet_balance' => max(0, $wallet),
+            'credit_limit' => 50000,
+            'can_manage_users' => 1,
+            'can_add_fund' => 1,
+            'can_view_bids' => 1,
+            'can_view_results' => 1,
+            'status' => 1,
+            'created_by' => (int)$admin->id,
+            'insert_date' => $now
+        ));
+        $newId = $this->db->insert_id();
+        $ref = 'KRS' . (1000 + $newId);
+        $this->db->where('agent_id', $newId)->update('tb_agents', array('referral_code' => $ref));
+        $this->respond(true, "Agent created! Referral Code: {$ref}");
+    }
+
+    public function agentWallet()
+    {
+        $this->requireAuth();
+        $agentId = (int)$this->param('agent_id');
+        $action = $this->param('action'); // credit | debit
+        $amount = (float)$this->param('amount');
+        $note = $this->param('note', 'Admin App Wallet Update');
+
+        if ($agentId <= 0 || $amount <= 0 || !in_array($action, array('credit', 'debit'), true)) {
+            $this->respond(false, 'Valid agent, action, and amount required.');
+        }
+        $ag = $this->db->where('agent_id', $agentId)->get('tb_agents')->row();
+        if (!$ag) $this->respond(false, 'Agent not found.');
+
+        $before = (float)$ag->wallet_balance;
+        $after = ($action === 'credit') ? ($before + $amount) : ($before - $amount);
+        if ($after < 0) $this->respond(false, 'Insufficient agent wallet balance.');
+
+        $this->db->where('agent_id', $agentId)->update('tb_agents', array('wallet_balance' => $after));
+        if ($this->db->table_exists('tb_agent_ledger')) {
+            $this->db->insert('tb_agent_ledger', array(
+                'agent_id' => $agentId,
+                'tx_type' => ($action === 'credit') ? 'ADMIN_CREDIT' : 'ADMIN_DEBIT',
+                'amount' => $amount,
+                'balance_before' => $before,
+                'balance_after' => $after,
+                'note' => $note,
+                'created_by' => 'admin',
+                'insert_date' => date('Y-m-d H:i:s')
+            ));
+        }
+        $this->respond(true, ($action === 'credit' ? 'Wallet credited' : 'Wallet deducted') . " (New Balance: Rs.{$after})");
     }
 
     public function agentToggle()
