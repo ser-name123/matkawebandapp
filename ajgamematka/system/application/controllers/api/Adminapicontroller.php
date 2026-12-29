@@ -1721,6 +1721,144 @@ class Adminapicontroller extends MY_AdminController
         $this->respond(true, ($action === 'credit' ? 'Wallet credited' : 'Wallet deducted') . " (New Balance: Rs.{$after})");
     }
 
+    public function agentDetail($agentId = 0)
+    {
+        $this->requireAuth();
+        $agentId = (int)$agentId;
+        $ag = $this->db->where('agent_id', $agentId)->get('tb_agents')->row();
+        if (!$ag) $this->respond(false, 'Agent not found.');
+
+        $players = $this->db->select("user_id, user_name, mobile, wallet_balance, status, betting_status")
+            ->where('agent_id', $agentId)
+            ->order_by('user_id', 'DESC')
+            ->get($this->tb3)
+            ->result();
+
+        $unassigned = $this->db->select("user_id, user_name, mobile")
+            ->where('agent_id', 0)
+            ->order_by('user_name', 'ASC')
+            ->limit(100)
+            ->get($this->tb3)
+            ->result();
+
+        $ledger = array();
+        if ($this->db->table_exists('tb_agent_ledger')) {
+            $ledger = $this->db->select("ledger_id, tx_type, amount, balance_before, balance_after, note, DATE_FORMAT(insert_date, '%d %b %Y %h:%i %p') as tx_time")
+                ->where('agent_id', $agentId)
+                ->order_by('ledger_id', 'DESC')
+                ->limit(100)
+                ->get('tb_agent_ledger')
+                ->result();
+        }
+
+        $bidRow = $this->db->query(
+            "SELECT COUNT(b.bid_id) AS cnt, COALESCE(SUM(b.points), 0) AS total_pts FROM tb_bid_history b INNER JOIN tb_user u ON u.user_id = b.user_id WHERE u.agent_id = ?",
+            array($agentId)
+        )->row();
+        $settledRow = $this->db->table_exists('tb_agent_ledger')
+            ? $this->db->query("SELECT COALESCE(SUM(amount), 0) AS paid FROM tb_agent_ledger WHERE agent_id = ? AND tx_type = 'COMMISSION_SETTLED'", array($agentId))->row()
+            : null;
+
+        $totalBidPts = (float)($bidRow->total_pts ?? 0);
+        $estComm = ($totalBidPts * (float)$ag->commission_percent) / 100.0;
+
+        $this->respond(true, 'Agent detail loaded', array(
+            'agent' => array(
+                'agent_id' => (int)$ag->agent_id,
+                'full_name' => (string)($ag->full_name ?? ''),
+                'username' => (string)($ag->username ?? ''),
+                'mobile' => (string)($ag->phone ?? ''),
+                'email' => (string)($ag->email ?? ''),
+                'referral_code' => (string)($ag->referral_code ?? ''),
+                'wallet_balance' => (float)($ag->wallet_balance ?? 0),
+                'credit_limit' => (float)($ag->credit_limit ?? 50000),
+                'commission_percent' => (float)($ag->commission_percent ?? 0),
+                'can_manage_users' => (int)($ag->can_manage_users ?? 1),
+                'can_add_fund' => (int)($ag->can_add_fund ?? 1),
+                'can_view_bids' => (int)($ag->can_view_bids ?? 1),
+                'can_view_results' => (int)($ag->can_view_results ?? 1),
+                'status' => (int)($ag->status ?? 1),
+                'created_at' => !empty($ag->insert_date) ? date('d M Y h:i A', strtotime($ag->insert_date)) : ''
+            ),
+            'stats' => array(
+                'total_bid_cnt' => (int)($bidRow->cnt ?? 0),
+                'total_bid_pts' => round($totalBidPts, 2),
+                'est_comm' => round($estComm, 2),
+                'settled_comm' => round((float)($settledRow->paid ?? 0), 2),
+                'player_count' => count($players)
+            ),
+            'players' => $players,
+            'unassigned_players' => $unassigned,
+            'ledger' => $ledger
+        ));
+    }
+
+    public function agentUpdate()
+    {
+        $this->requireAuth();
+        $agentId = (int)$this->param('agent_id');
+        $ag = $this->db->where('agent_id', $agentId)->get('tb_agents')->row();
+        if (!$ag) $this->respond(false, 'Agent not found.');
+
+        $update = array(
+            'full_name' => $this->param('full_name', $ag->full_name),
+            'phone' => $this->param('phone', $ag->phone),
+            'email' => $this->param('email', $ag->email),
+            'commission_percent' => max(0, min(100, (float)$this->param('commission_percent', $ag->commission_percent))),
+            'credit_limit' => (float)$this->param('credit_limit', $ag->credit_limit),
+            'can_manage_users' => (int)$this->param('can_manage_users', $ag->can_manage_users),
+            'can_add_fund' => (int)$this->param('can_add_fund', $ag->can_add_fund),
+            'can_view_bids' => (int)$this->param('can_view_bids', $ag->can_view_bids),
+            'can_view_results' => (int)$this->param('can_view_results', $ag->can_view_results)
+        );
+        $newPass = $this->param('password', '');
+        if ($newPass !== '') {
+            $update['password'] = $this->encType($newPass);
+        }
+        $this->db->where('agent_id', $agentId)->update('tb_agents', $update);
+        $this->respond(true, 'Agent updated successfully!');
+    }
+
+    public function agentSettleCommission()
+    {
+        $this->requireAuth();
+        $agentId = (int)$this->param('agent_id');
+        $amount = (float)$this->param('amount');
+        $note = $this->param('note', 'Commission Settled by Admin');
+        if ($agentId <= 0 || $amount <= 0) $this->respond(false, 'Valid agent and amount required.');
+
+        $ag = $this->db->where('agent_id', $agentId)->get('tb_agents')->row();
+        if (!$ag) $this->respond(false, 'Agent not found.');
+
+        $before = (float)$ag->wallet_balance;
+        $after = $before + $amount;
+        $this->db->where('agent_id', $agentId)->update('tb_agents', array('wallet_balance' => $after));
+        if ($this->db->table_exists('tb_agent_ledger')) {
+            $this->db->insert('tb_agent_ledger', array(
+                'agent_id' => $agentId,
+                'tx_type' => 'COMMISSION_SETTLED',
+                'amount' => $amount,
+                'balance_before' => $before,
+                'balance_after' => $after,
+                'note' => $note,
+                'created_by' => 'admin',
+                'insert_date' => date('Y-m-d H:i:s')
+            ));
+        }
+        $this->respond(true, "Commission Rs.{$amount} settled to agent wallet!");
+    }
+
+    public function agentAssignPlayer()
+    {
+        $this->requireAuth();
+        $agentId = (int)$this->param('agent_id');
+        $userId = (int)$this->param('user_id');
+        if ($userId <= 0) $this->respond(false, 'Valid user required.');
+
+        $this->db->where('user_id', $userId)->update($this->tb3, array('agent_id' => max(0, $agentId)));
+        $this->respond(true, $agentId > 0 ? 'Player assigned to agent!' : 'Player unassigned from agent.');
+    }
+
     public function agentToggle()
     {
         $this->requireAuth();
