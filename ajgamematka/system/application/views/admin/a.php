@@ -123,7 +123,8 @@
   }
   @media (max-width: 767px) {
     .km-login-wrapper {
-      padding: 18px 14px;
+      align-items: flex-start;
+      padding: 24px 14px 20px;
     }
     .km-login-card {
       flex-direction: column;
