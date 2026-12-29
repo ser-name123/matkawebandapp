@@ -19,7 +19,6 @@ class Adminapicontroller extends MY_AdminController
         parent::__construct();
         date_default_timezone_set('Asia/Kolkata');
         header('Content-Type: application/json; charset=utf-8');
-        $this->ensureTables();
     }
 
     private function ensureTables()
@@ -127,6 +126,7 @@ class Adminapicontroller extends MY_AdminController
 
     private function sendOtpEmail($purpose, $refKey, $actionLabel)
     {
+        $this->ensureTables();
         $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $now = date('Y-m-d H:i:s');
         $expires = date('Y-m-d H:i:s', time() + self::OTP_TTL_SECONDS);
