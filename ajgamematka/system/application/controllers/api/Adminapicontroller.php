@@ -1711,8 +1711,8 @@ class Adminapicontroller extends MY_AdminController
                 'agent_id' => $agentId,
                 'tx_type' => ($action === 'credit') ? 'ADMIN_CREDIT' : 'ADMIN_DEBIT',
                 'amount' => $amount,
-                'balance_before' => $before,
-                'balance_after' => $after,
+                'before_balance' => $before,
+                'after_balance' => $after,
                 'note' => $note,
                 'created_by' => 'admin',
                 'insert_date' => date('Y-m-d H:i:s')
@@ -1743,7 +1743,7 @@ class Adminapicontroller extends MY_AdminController
 
         $ledger = array();
         if ($this->db->table_exists('tb_agent_ledger')) {
-            $ledger = $this->db->select("ledger_id, tx_type, amount, balance_before, balance_after, note, DATE_FORMAT(insert_date, '%d %b %Y %h:%i %p') as tx_time")
+            $ledger = $this->db->select("ledger_id, tx_type, amount, before_balance as balance_before, after_balance as balance_after, note, DATE_FORMAT(insert_date, '%d %b %Y %h:%i %p') as tx_time")
                 ->where('agent_id', $agentId)
                 ->order_by('ledger_id', 'DESC')
                 ->limit(100)
@@ -1838,8 +1838,8 @@ class Adminapicontroller extends MY_AdminController
                 'agent_id' => $agentId,
                 'tx_type' => 'COMMISSION_SETTLED',
                 'amount' => $amount,
-                'balance_before' => $before,
-                'balance_after' => $after,
+                'before_balance' => $before,
+                'after_balance' => $after,
                 'note' => $note,
                 'created_by' => 'admin',
                 'insert_date' => date('Y-m-d H:i:s')
