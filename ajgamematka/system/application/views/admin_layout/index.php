@@ -596,7 +596,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
     </div>
 
 
-    <div id="requestApproveModel" class="modal fade" role="dialog">
+    <div id="requestApproveModel" class="modal fade" tabindex="-1" role="dialog">
         <div class="modal-dialog">
             <!-- Modal content-->
             <div class="modal-content">
@@ -605,7 +605,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                         data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <form class="theme-form" id="withdrawapproveFrm" method="post" enctype="multipart/formdata">
+                    <form class="theme-form" id="withdrawapproveFrm" method="post" enctype="multipart/form-data">
                         <div class="form-group user_info">
 
                         </div>
@@ -617,7 +617,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                         </div>
                         <div class="form-group">
                             <label>Remark</label>
-                            <input type="text" name="remark" id="remark" class="form-control"
+                            <input type="text" name="remark" id="approve_remark" class="form-control"
                                 placeholder="Enter Remark" />
                         </div>
                         <input type="hidden" name="withdraw_req_id" id="withdraw_req_id"
@@ -639,7 +639,7 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
     </div>
 
 
-    <div id="requestRejectModel" class="modal fade" role="dialog">
+    <div id="requestRejectModel" class="modal fade" tabindex="-1" role="dialog">
         <div class="modal-dialog">
             <!-- Modal content-->
             <div class="modal-content">
@@ -648,10 +648,10 @@ $panna_arr = explode(',', '000,100,110,111,112,113,114,115,116,117,118,119,120,1
                         data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <form class="theme-form" id="withdrawRejectFrm" method="post" enctype="multipart/formdata">
+                    <form class="theme-form" id="withdrawRejectFrm" method="post" enctype="multipart/form-data">
                         <div class="form-group">
                             <label>Remark</label>
-                            <input type="text" name="remark" id="remark" class="form-control"
+                            <input type="text" name="remark" id="reject_remark" class="form-control"
                                 placeholder="Enter Remark" />
                         </div>
                         <input type="hidden" name="withdraw_req_id" id="r_withdraw_req_id"
