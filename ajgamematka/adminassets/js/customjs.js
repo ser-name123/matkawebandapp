@@ -1949,6 +1949,7 @@ jQuery(function ($) {
 
 	$(document).on('click', '#accept', function (e) {
 		var withdraw_request_id = $(this).attr('data-withdraw_request_id');
+		if (!withdraw_request_id) return;
 		var user_name = $(this).attr('data-user_name');
 		var mobile = $(this).attr('data-mobile');
 		var request_amount = $(this).attr('data-request_amount');
@@ -1961,6 +1962,7 @@ jQuery(function ($) {
 
 	$(document).on('click', '#reject', function (e) {
 		var withdraw_request_id = $(this).attr('data-withdraw_request_id');
+		if (!withdraw_request_id) return;
 		$("#r_withdraw_req_id").val(withdraw_request_id);
 		$('#requestRejectModel').modal('show');
 	});
@@ -5958,6 +5960,7 @@ function accept_request(id, otpCode) {
 				$("#accept").attr("disabled", true);
 				$("#reject").attr("disabled", true);
 				if (typeof dataTable !== 'undefined') dataTable.ajax.reload();
+				else location.reload();
 			} else {
 				$('#fundOtpModal').modal('hide');
 				$("#msg").html(data.msg);
@@ -6010,6 +6013,7 @@ function reject_request(id, otpCode) {
 				$("#accept").attr("disabled", true);
 				$("#reject").attr("disabled", true);
 				if (typeof dataTable !== 'undefined') dataTable.ajax.reload();
+				else location.reload();
 			} else {
 				$('#fundOtpModal').modal('hide');
 				$("#msg").html(data.msg);

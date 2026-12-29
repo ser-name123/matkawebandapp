@@ -274,9 +274,9 @@
 
 											<a href="javascript:void(0);" data-id=""><button class="btn btn-outline-danger btn-xs m-l-5" type="button" disabled >Reject</button></a>
 										<?php } else { ?>
-											<a title="Accept" href="javascript:void(0);" class="openPopupAcceptRequest" data-id="<?php echo $rs->fund_request_id;?>"><button class="btn btn-outline-primary btn-xs m-l-5" id="accept" type="button" title="Accept">Accept</button></a>
+											<a title="Accept" href="javascript:void(0);" class="openPopupAcceptRequest" data-id="<?php echo $rs->fund_request_id;?>"><button class="btn btn-outline-primary btn-xs m-l-5" type="button" title="Accept">Accept</button></a>
 
-											<a title="Reject" href="javascript:void(0);" class="openPopupRejectRequest" data-id="<?php echo $rs->fund_request_id;?>"><button class="btn btn-outline-danger btn-xs m-l-5" id="reject" type="button" title="Reject">Reject</button></a>
+											<a title="Reject" href="javascript:void(0);" class="openPopupRejectRequest" data-id="<?php echo $rs->fund_request_id;?>"><button class="btn btn-outline-danger btn-xs m-l-5" type="button" title="Reject">Reject</button></a>
 										<?php } ?>
 										</td>
 									</tr>
