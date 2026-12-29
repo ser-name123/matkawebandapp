@@ -1074,4 +1074,635 @@ class Adminapicontroller extends MY_AdminController
 
         $this->respond(true, 'Settings updated successfully!');
     }
+
+    // ==================== 11. DECLARE RESULT & WINNING PREDICTION ====================
+
+    private function calcPanaDigit($pana)
+    {
+        $pana = trim((string)$pana);
+        if (strlen($pana) !== 3 || !ctype_digit($pana)) return '';
+        return (string)((intval($pana[0]) + intval($pana[1]) + intval($pana[2])) % 10);
+    }
+
+    private function computeWinners($gameId, $session, $date, $overridePana = '')
+    {
+        $resRow = $this->db->where('game_id', $gameId)->where('result_date', $date)->get($this->tb21)->row();
+        $openPana = ($session === 'Open' && $overridePana !== '') ? $overridePana : ($resRow->open_number ?? '');
+        $closePana = ($session === 'Close' && $overridePana !== '') ? $overridePana : ($resRow->close_number ?? '');
+
+        $targetPana = ($session === 'Open') ? $openPana : $closePana;
+        if ($targetPana === '' || strlen($targetPana) !== 3 || !ctype_digit($targetPana)) {
+            return array('ok' => false, 'error' => "Valid 3-digit {$session} Panna not found for this game/date.");
+        }
+
+        $openDigit = $this->calcPanaDigit($openPana);
+        $closeDigit = $this->calcPanaDigit($closePana);
+        $targetDigit = $this->calcPanaDigit($targetPana);
+        $jodi = ($openDigit !== '' && $closeDigit !== '') ? ($openDigit . $closeDigit) : '';
+
+        $rates = $this->db->limit(1)->get($this->tb10)->row();
+        $rSingle = (float)($rates->single_digit_val_2 ?? 95);
+        $rJodi = (float)($rates->jodi_digit_val_2 ?? 950);
+        $rSinglePana = (float)($rates->single_pana_val_2 ?? 1500);
+        $rDoublePana = (float)($rates->double_pana_val_2 ?? 3000);
+        $rTriplePana = (float)($rates->tripple_pana_val_2 ?? 7000);
+        $rHalfSangam = (float)($rates->half_sangam_val_2 ?? 10000);
+        $rFullSangam = (float)($rates->full_sangam_val_2 ?? 100000);
+
+        $this->db->select("b.*, u.user_name, u.mobile, g.game_name");
+        $this->db->from($this->tb18 . ' b');
+        $this->db->join($this->tb3 . ' u', 'u.user_id = b.user_id', 'left');
+        $this->db->join($this->tb16 . ' g', 'g.game_id = b.game_id', 'left');
+        $this->db->where('b.game_id', $gameId);
+        $this->db->where('b.bid_date', $date);
+        $this->db->where('b.pay_status', 0);
+        if ($session === 'Open') {
+            $this->db->where('b.session', 'Open');
+        }
+        $bids = $this->db->get()->result();
+
+        $winners = array();
+        $totalBidPts = 0.0;
+        $totalWinAmt = 0.0;
+
+        foreach ($bids as $b) {
+            $pts = (float)$b->points;
+            $totalBidPts += $pts;
+            $winAmt = 0.0;
+            $panaType = trim((string)$b->pana);
+            $dig = trim((string)$b->digits);
+            $cdig = trim((string)$b->closedigits);
+
+            if ($session === 'Open') {
+                if ($panaType === 'Single Digit' && $dig === $openDigit) {
+                    $winAmt = ($rSingle / 10.0) * $pts;
+                } elseif ($panaType === 'Single Pana' && $dig === $openPana) {
+                    $winAmt = ($rSinglePana / 10.0) * $pts;
+                } elseif ($panaType === 'Double Pana' && $dig === $openPana) {
+                    $winAmt = ($rDoublePana / 10.0) * $pts;
+                } elseif (($panaType === 'Tripple Pana' || $panaType === 'Triple Pana') && $dig === $openPana) {
+                    $winAmt = ($rTriplePana / 10.0) * $pts;
+                }
+            } else {
+                // Close session checks Close bets + Jodi + Sangam
+                if ($b->session === 'Close') {
+                    if ($panaType === 'Single Digit' && $dig === $closeDigit) {
+                        $winAmt = ($rSingle / 10.0) * $pts;
+                    } elseif ($panaType === 'Single Pana' && $dig === $closePana) {
+                        $winAmt = ($rSinglePana / 10.0) * $pts;
+                    } elseif ($panaType === 'Double Pana' && $dig === $closePana) {
+                        $winAmt = ($rDoublePana / 10.0) * $pts;
+                    } elseif (($panaType === 'Tripple Pana' || $panaType === 'Triple Pana') && $dig === $closePana) {
+                        $winAmt = ($rTriplePana / 10.0) * $pts;
+                    }
+                }
+                if ($panaType === 'Jodi Digit' && $jodi !== '' && $dig === $jodi) {
+                    $winAmt = ($rJodi / 10.0) * $pts;
+                } elseif ($panaType === 'Half Sangam') {
+                    if (($dig === $openDigit && $cdig === $closePana) || ($dig === $openPana && $cdig === $closeDigit)) {
+                        $winAmt = ($rHalfSangam / 10.0) * $pts;
+                    }
+                } elseif ($panaType === 'Full Sangam') {
+                    if ($dig === $openPana && $cdig === $closePana) {
+                        $winAmt = ($rFullSangam / 10.0) * $pts;
+                    }
+                }
+            }
+
+            if ($winAmt > 0) {
+                $totalWinAmt += $winAmt;
+                $winners[] = array(
+                    'bid_id' => (int)$b->bid_id,
+                    'user_id' => (int)$b->user_id,
+                    'user_name' => (string)($b->user_name ?? 'Unknown'),
+                    'mobile' => (string)($b->mobile ?? ''),
+                    'game_name' => (string)($b->game_name ?? ''),
+                    'pana' => $panaType,
+                    'digits' => $dig . ($cdig !== '' ? ('-' . $cdig) : ''),
+                    'points' => $pts,
+                    'win_amount' => round($winAmt, 2),
+                    'bid_tx_id' => (string)($b->bid_tx_id ?? '')
+                );
+            }
+        }
+
+        return array(
+            'ok' => true,
+            'panna' => $targetPana,
+            'digit' => $targetDigit,
+            'total_bid_points' => round($totalBidPts, 2),
+            'total_win_amount' => round($totalWinAmt, 2),
+            'profit_loss' => round($totalBidPts - $totalWinAmt, 2),
+            'winners_count' => count($winners),
+            'winners' => $winners,
+            'result_row' => $resRow
+        );
+    }
+
+    public function resultWinners()
+    {
+        $this->requireAuth();
+        $gameId = (int)$this->param('game_id');
+        $session = $this->param('session', 'Open');
+        $date = $this->param('date', date('Y-m-d'));
+        $panna = $this->param('panna', '');
+
+        if ($gameId <= 0 || !in_array($session, array('Open', 'Close'), true)) {
+            $this->respond(false, 'Valid game_id and session (Open/Close) required.');
+        }
+
+        $calc = $this->computeWinners($gameId, $session, $date, $panna);
+        if (!$calc['ok']) {
+            $this->respond(false, $calc['error']);
+        }
+        unset($calc['result_row'], $calc['ok']);
+        $this->respond(true, 'Winners calculated', $calc);
+    }
+
+    public function resultDeclare()
+    {
+        $this->requireAuth();
+        $gameId = (int)$this->param('game_id');
+        $session = $this->param('session', 'Open');
+        $date = $this->param('date', date('Y-m-d'));
+
+        if ($gameId <= 0 || !in_array($session, array('Open', 'Close'), true)) {
+            $this->respond(false, 'Valid game_id and session required.');
+        }
+
+        $calc = $this->computeWinners($gameId, $session, $date);
+        if (!$calc['ok']) {
+            $this->respond(false, $calc['error']);
+        }
+        $resRow = $calc['result_row'];
+        if (!$resRow) {
+            $this->respond(false, 'Result not yet auto-saved for this market/date.');
+        }
+        if ($session === 'Open' && (int)$resRow->open_decleare_status === 1) {
+            $this->respond(false, 'Open result already declared.');
+        }
+        if ($session === 'Close' && (int)$resRow->close_decleare_status === 1) {
+            $this->respond(false, 'Close result already declared.');
+        }
+
+        $token = bin2hex(random_bytes(8));
+        $now = date('Y-m-d H:i:s');
+
+        foreach ($calc['winners'] as $w) {
+            $u = $this->db->where('user_id', $w['user_id'])->get($this->tb3)->row();
+            if ($u) {
+                $this->db->where('user_id', $w['user_id'])->update($this->tb3, array(
+                    'wallet_balance' => (float)$u->wallet_balance + (float)$w['win_amount']
+                ));
+            }
+            $this->db->where('bid_id', $w['bid_id'])->update($this->tb18, array('pay_status' => 1));
+            $this->db->insert($this->tb14, array(
+                'user_id' => $w['user_id'],
+                'amount' => $w['win_amount'],
+                'transaction_type' => 1,
+                'transaction_note' => "Winning {$w['game_name']} ({$w['pana']} {$session})",
+                'amount_status' => 8,
+                'tx_request_number' => (string)random_int(1000000, 9999999),
+                'insert_date' => $now
+            ));
+            $this->db->insert($this->tb22, array(
+                'user_id' => $w['user_id'],
+                'bid_tx_id' => $w['bid_tx_id'],
+                'msg' => "Congratulations! You won Rs.{$w['win_amount']} in {$w['game_name']} ({$session}).",
+                'insert_date' => $now,
+                'open_result_token' => ($session === 'Open') ? $token : '',
+                'close_result_token' => ($session === 'Close') ? $token : ''
+            ));
+        }
+
+        if ($session === 'Open') {
+            $this->db->where('id', $resRow->id)->update($this->tb21, array(
+                'open_decleare_status' => 1,
+                'open_decleare_date' => $now,
+                'open_result_token' => $token
+            ));
+        } else {
+            $this->db->where('id', $resRow->id)->update($this->tb21, array(
+                'close_decleare_status' => 1,
+                'close_decleare_date' => $now,
+                'close_result_token' => $token
+            ));
+        }
+
+        $this->respond(true, "{$session} result declared! {$calc['winners_count']} winners paid Rs.{$calc['total_win_amount']}.", array(
+            'winners_count' => $calc['winners_count'],
+            'total_win_amount' => $calc['total_win_amount']
+        ));
+    }
+
+    // ==================== 12. GAME RATES ====================
+
+    public function gameRates()
+    {
+        $this->requireAuth();
+        $r = $this->db->limit(1)->get($this->tb10)->row();
+        $this->respond(true, 'Game rates loaded', array('rates' => $r));
+    }
+
+    public function gameRatesSave()
+    {
+        $this->requireAuth();
+        $r = $this->db->limit(1)->get($this->tb10)->row();
+        if (!$r) {
+            $this->respond(false, 'Game rates row not found.');
+        }
+        $data = array(
+            'single_digit_val_1' => $this->param('single_digit_val_1', $r->single_digit_val_1),
+            'single_digit_val_2' => $this->param('single_digit_val_2', $r->single_digit_val_2),
+            'jodi_digit_val_1' => $this->param('jodi_digit_val_1', $r->jodi_digit_val_1),
+            'jodi_digit_val_2' => $this->param('jodi_digit_val_2', $r->jodi_digit_val_2),
+            'single_pana_val_1' => $this->param('single_pana_val_1', $r->single_pana_val_1),
+            'single_pana_val_2' => $this->param('single_pana_val_2', $r->single_pana_val_2),
+            'double_pana_val_1' => $this->param('double_pana_val_1', $r->double_pana_val_1),
+            'double_pana_val_2' => $this->param('double_pana_val_2', $r->double_pana_val_2),
+            'tripple_pana_val_1' => $this->param('tripple_pana_val_1', $r->tripple_pana_val_1),
+            'tripple_pana_val_2' => $this->param('tripple_pana_val_2', $r->tripple_pana_val_2),
+            'half_sangam_val_1' => $this->param('half_sangam_val_1', $r->half_sangam_val_1),
+            'half_sangam_val_2' => $this->param('half_sangam_val_2', $r->half_sangam_val_2),
+            'full_sangam_val_1' => $this->param('full_sangam_val_1', $r->full_sangam_val_1),
+            'full_sangam_val_2' => $this->param('full_sangam_val_2', $r->full_sangam_val_2)
+        );
+        $this->db->where('game_rate_id', $r->game_rate_id)->update($this->tb10, $data);
+        $this->respond(true, 'Game rates updated successfully!');
+    }
+
+    // ==================== 13. STARLINE MANAGEMENT ====================
+
+    public function starlineGames()
+    {
+        $this->requireAuth();
+        $rows = $this->db->order_by('game_id', 'ASC')->get($this->tb35)->result();
+        $this->respond(true, 'Starline games loaded', array('games' => $rows));
+    }
+
+    public function starlineGameToggle()
+    {
+        $this->requireAuth();
+        $gameId = (int)$this->param('game_id');
+        $status = (int)$this->param('status');
+        $this->db->where('game_id', $gameId)->update($this->tb35, array('status' => $status ? 1 : 0));
+        $this->respond(true, 'Starline game updated');
+    }
+
+    public function starlineBids()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("b.bid_id, u.user_name, u.mobile, g.game_name, b.pana, b.digits, b.points, DATE_FORMAT(b.insert_date, '%d %b %Y %h:%i %p') as bid_time")
+            ->from($this->tb37 . ' b')
+            ->join($this->tb3 . ' u', 'u.user_id = b.user_id', 'left')
+            ->join($this->tb35 . ' g', 'g.game_id = b.game_id', 'left')
+            ->where('b.bid_date', $date)
+            ->order_by('b.bid_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $this->respond(true, 'Starline bids loaded', array('date' => $date, 'bids' => $rows));
+    }
+
+    public function starlineResults()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("g.game_id, g.game_name, g.open_time, r.open_number, r.open_decleare_status")
+            ->from($this->tb35 . ' g')
+            ->join($this->tb36 . ' r', 'r.game_id = g.game_id AND r.result_date = ' . $this->db->escape($date), 'left')
+            ->where('g.status', 1)
+            ->order_by('g.game_id', 'ASC')
+            ->get()
+            ->result();
+        $this->respond(true, 'Starline results loaded', array('date' => $date, 'results' => $rows));
+    }
+
+    // ==================== 14. REPORTS (SELL, WINNING, TRANSFER, BID-WIN, WITHDRAW, AUTO DEPOSIT) ====================
+
+    public function reportSell()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $gameId = (int)$this->param('game_id', 0);
+        $session = $this->param('session', '');
+
+        $this->db->select("pana, digits, COUNT(*) as bid_count, SUM(points) as total_points");
+        $this->db->from($this->tb18);
+        $this->db->where('bid_date', $date);
+        if ($gameId > 0) $this->db->where('game_id', $gameId);
+        if ($session !== '') $this->db->where('session', $session);
+        $this->db->group_by(array('pana', 'digits'));
+        $this->db->order_by('total_points', 'DESC');
+        $rows = $this->db->limit(150)->get()->result();
+
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->total_points;
+        $this->respond(true, 'Sell report loaded', array('date' => $date, 'total_points' => $total, 'items' => $rows));
+    }
+
+    public function reportWinning()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("t.transaction_id, u.user_name, u.mobile, t.amount, t.transaction_note, DATE_FORMAT(t.insert_date, '%d %b %Y %h:%i %p') as tx_time")
+            ->from($this->tb14 . ' t')
+            ->join($this->tb3 . ' u', 'u.user_id = t.user_id', 'left')
+            ->where('t.amount_status', 8)
+            ->where('DATE(t.insert_date)', $date)
+            ->order_by('t.transaction_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->amount;
+        $this->respond(true, 'Winning report loaded', array('date' => $date, 'total_amount' => $total, 'items' => $rows));
+    }
+
+    public function reportTransfer()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("t.transaction_id, u.user_name, u.mobile, t.amount, t.transaction_note, t.tx_request_number, DATE_FORMAT(t.insert_date, '%d %b %Y %h:%i %p') as tx_time")
+            ->from($this->tb14 . ' t')
+            ->join($this->tb3 . ' u', 'u.user_id = t.user_id', 'left')
+            ->where('t.amount_status', 3)
+            ->where('DATE(t.insert_date)', $date)
+            ->order_by('t.transaction_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->amount;
+        $this->respond(true, 'Transfer report loaded', array('date' => $date, 'total_amount' => $total, 'items' => $rows));
+    }
+
+    public function reportBidWin()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $bidRow = $this->db->select('COUNT(*) as cnt, COALESCE(SUM(points), 0) as total_bid')->where('bid_date', $date)->get($this->tb18)->row();
+        $winRow = $this->db->select('COUNT(*) as cnt, COALESCE(SUM(amount), 0) as total_win')->where('amount_status', 8)->where('DATE(insert_date)', $date)->get($this->tb14)->row();
+        $depRow = $this->db->select('COALESCE(SUM(request_amount), 0) as total_dep')->where('request_status', 2)->where('DATE(insert_date)', $date)->get($this->tb5)->row();
+        $wdRow = $this->db->select('COALESCE(SUM(request_amount), 0) as total_wd')->where('request_status', 2)->where('DATE(insert_date)', $date)->get($this->tb11)->row();
+
+        $totalBid = (float)($bidRow->total_bid ?? 0);
+        $totalWin = (float)($winRow->total_win ?? 0);
+
+        $this->respond(true, 'Bid Win P&L report loaded', array(
+            'date' => $date,
+            'total_bids_count' => (int)($bidRow->cnt ?? 0),
+            'total_bid_amount' => $totalBid,
+            'total_wins_count' => (int)($winRow->cnt ?? 0),
+            'total_win_amount' => $totalWin,
+            'profit_loss' => round($totalBid - $totalWin, 2),
+            'total_deposits' => (float)($depRow->total_dep ?? 0),
+            'total_withdraws' => (float)($wdRow->total_wd ?? 0)
+        ));
+    }
+
+    public function reportWithdraw()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("w.withdraw_request_id, u.user_name, u.mobile, w.request_amount, w.request_number, w.request_status, DATE_FORMAT(w.insert_date, '%d %b %Y %h:%i %p') as created_at")
+            ->from($this->tb11 . ' w')
+            ->join($this->tb3 . ' u', 'u.user_id = w.user_id', 'left')
+            ->where('DATE(w.insert_date)', $date)
+            ->order_by('w.withdraw_request_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) if ((int)$r->request_status === 2) $total += (float)$r->request_amount;
+        $this->respond(true, 'Withdraw report loaded', array('date' => $date, 'total_approved' => $total, 'items' => $rows));
+    }
+
+    public function reportAutoDeposit()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("a.fund_request_id, u.user_name, u.mobile, a.request_amount, a.request_number, a.client_txn_id, a.request_status, DATE_FORMAT(a.insert_date, '%d %b %Y %h:%i %p') as created_at")
+            ->from($this->tb5 . ' a')
+            ->join($this->tb3 . ' u', 'u.user_id = a.user_id', 'left')
+            ->where('DATE(a.insert_date)', $date)
+            ->order_by('a.fund_request_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) if ((int)$r->request_status === 2) $total += (float)$r->request_amount;
+        $this->respond(true, 'Deposit history loaded', array('date' => $date, 'total_accepted' => $total, 'items' => $rows));
+    }
+
+    // ==================== 15. BID REVERT ====================
+
+    public function bidRevertPreview()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $gameId = (int)$this->param('game_id', 0);
+        if ($gameId <= 0) $this->respond(false, 'Select a game.');
+
+        $rows = $this->db->select("b.bid_id, u.user_name, u.mobile, b.pana, b.session, b.digits, b.points")
+            ->from($this->tb18 . ' b')
+            ->join($this->tb3 . ' u', 'u.user_id = b.user_id', 'left')
+            ->where('b.bid_date', $date)
+            ->where('b.game_id', $gameId)
+            ->order_by('b.bid_id', 'DESC')
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->points;
+        $this->respond(true, 'Bids fetched', array('count' => count($rows), 'total_refund' => $total, 'bids' => $rows));
+    }
+
+    public function bidRevertExecute()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $gameId = (int)$this->param('game_id', 0);
+        if ($gameId <= 0) $this->respond(false, 'Select a game.');
+
+        $rows = $this->db->where('bid_date', $date)->where('game_id', $gameId)->get($this->tb18)->result();
+        if (empty($rows)) {
+            $this->respond(false, 'No bids found to revert.');
+        }
+
+        $totalRefund = 0;
+        foreach ($rows as $b) {
+            $u = $this->db->where('user_id', $b->user_id)->get($this->tb3)->row();
+            if ($u) {
+                $this->db->where('user_id', $b->user_id)->update($this->tb3, array(
+                    'wallet_balance' => (float)$u->wallet_balance + (float)$b->points
+                ));
+            }
+            $this->db->insert($this->tb14, array(
+                'user_id' => $b->user_id,
+                'amount' => $b->points,
+                'transaction_type' => 1,
+                'transaction_note' => 'Bid Reverted By Admin',
+                'amount_status' => 1,
+                'tx_request_number' => (string)random_int(1000000, 9999999),
+                'insert_date' => $this->insert_date
+            ));
+            $this->db->where('bid_id', $b->bid_id)->delete($this->tb18);
+            $totalRefund += (float)$b->points;
+        }
+        $this->respond(true, count($rows) . " bids reverted & Rs.{$totalRefund} refunded to users!");
+    }
+
+    // ==================== 16. GAME & NUMBERS ====================
+
+    public function gameNumbers()
+    {
+        $this->requireAuth();
+        $type = $this->param('type', 'single_digit');
+        $map = array(
+            'single_digit' => array($this->tb26, 'single_digit'),
+            'jodi' => array($this->tb27, 'jodi_digit'),
+            'single_pana' => array($this->tb28, 'numbers'),
+            'double_pana' => array($this->tb31, 'numbers'),
+            'triple_pana' => array($this->tb29, 'numbers'),
+            'half_sangam' => array($this->tb30, 'numbers'),
+            'full_sangam' => array($this->tb32, 'numbers')
+        );
+        if (!isset($map[$type])) $this->respond(false, 'Invalid type');
+
+        $table = $map[$type][0];
+        $rows = $this->db->limit(250)->get($table)->result_array();
+        $nums = array();
+        foreach ($rows as $row) {
+            foreach (array('single_digit', 'jodi_digit', 'numbers', 'open_digit', 'close_pana') as $col) {
+                if (isset($row[$col]) && $row[$col] !== '') {
+                    $nums[] = (string)$row[$col];
+                    break;
+                }
+            }
+        }
+        $this->respond(true, 'Numbers loaded', array('type' => $type, 'numbers' => $nums));
+    }
+
+    // ==================== 17. AGENTS & USER QUERIES ====================
+
+    public function agents()
+    {
+        $this->requireAuth();
+        if (!$this->db->table_exists('tb_agents')) {
+            $this->respond(true, 'No agents table', array('agents' => array()));
+        }
+        $rows = $this->db->order_by('agent_id', 'DESC')->get('tb_agents')->result();
+        $list = array();
+        foreach ($rows as $a) {
+            $pCount = (int)$this->db->where('agent_id', $a->agent_id)->count_all_results($this->tb3);
+            $list[] = array(
+                'agent_id' => (int)$a->agent_id,
+                'full_name' => (string)($a->full_name ?? ''),
+                'username' => (string)($a->username ?? ''),
+                'mobile' => (string)($a->mobile ?? ''),
+                'wallet_balance' => (float)($a->wallet_balance ?? 0),
+                'commission_percent' => (float)($a->commission_percent ?? 0),
+                'player_count' => $pCount,
+                'status' => (int)($a->status ?? 1)
+            );
+        }
+        $this->respond(true, 'Agents loaded', array('agents' => $list));
+    }
+
+    public function agentToggle()
+    {
+        $this->requireAuth();
+        $agentId = (int)$this->param('agent_id');
+        $status = (int)$this->param('status');
+        $this->db->where('agent_id', $agentId)->update('tb_agents', array('status' => $status ? 1 : 0));
+        $this->respond(true, 'Agent status updated');
+    }
+
+    public function userQueries()
+    {
+        $this->requireAuth();
+        $rows = $this->db->select("id, user_name, mobile, email, enquiry, DATE_FORMAT(insert_date, '%d %b %Y %h:%i %p') as created_at")
+            ->order_by('id', 'DESC')
+            ->limit(80)
+            ->get($this->tb20)
+            ->result();
+        $this->respond(true, 'Queries loaded', array('queries' => $rows));
+    }
+
+    // ==================== 18. HOW TO PLAY, SLIDERS, CHANGE PASSWORD ====================
+
+    public function howToPlay()
+    {
+        $this->requireAuth();
+        $row = $this->db->limit(1)->get($this->tb13)->row();
+        $this->respond(true, 'How to play loaded', array(
+            'content' => (string)($row->how_to_play_content ?? ''),
+            'video_link' => (string)($row->video_link ?? '')
+        ));
+    }
+
+    public function howToPlaySave()
+    {
+        $this->requireAuth();
+        $content = $this->param('content');
+        $videoLink = $this->param('video_link');
+        $row = $this->db->limit(1)->get($this->tb13)->row();
+        if ($row) {
+            $this->db->where('id', $row->id)->update($this->tb13, array(
+                'how_to_play_content' => $content,
+                'video_link' => $videoLink
+            ));
+        } else {
+            $this->db->insert($this->tb13, array(
+                'how_to_play_content' => $content,
+                'video_link' => $videoLink
+            ));
+        }
+        $this->respond(true, 'How To Play updated!');
+    }
+
+    public function sliders()
+    {
+        $this->requireAuth();
+        $rows = $this->db->order_by('image_id', 'DESC')->get($this->tb17)->result();
+        $list = array();
+        foreach ($rows as $s) {
+            $list[] = array(
+                'image_id' => (int)$s->image_id,
+                'title' => (string)($s->image_title ?? ''),
+                'image_url' => !empty($s->slider_image) ? (base_url() . 'uploads/images/' . $s->slider_image) : '',
+                'status' => (int)($s->status ?? 1)
+            );
+        }
+        $this->respond(true, 'Sliders loaded', array('sliders' => $list));
+    }
+
+    public function changePasswordSendOtp()
+    {
+        $admin = $this->requireAuth();
+        $res = $this->sendOtpEmail('change_password', (string)$admin->id, 'Change Admin Password');
+        if (!$res['ok']) $this->respond(false, $res['error']);
+        $this->respond(true, 'OTP sent to ' . $res['masked_email'], array('masked_email' => $res['masked_email']));
+    }
+
+    public function changePassword()
+    {
+        $admin = $this->requireAuth();
+        $oldPass = $this->param('old_password');
+        $newPass = $this->param('new_password');
+        $otp = $this->param('otp');
+
+        if ($oldPass === '' || strlen($newPass) < 4) {
+            $this->respond(false, 'Enter valid current password and new password (min 4 chars).');
+        }
+        if ($this->decType($admin->password) !== $oldPass) {
+            $this->respond(false, 'Current password is incorrect.');
+        }
+        $check = $this->verifyOtpCode('change_password', (string)$admin->id, $otp);
+        if (!$check['ok']) $this->respond(false, $check['error']);
+
+        $this->db->where('id', $admin->id)->update($this->tb2, array('password' => $this->encType($newPass)));
+        $this->respond(true, 'Admin password changed successfully!');
+    }
 }
