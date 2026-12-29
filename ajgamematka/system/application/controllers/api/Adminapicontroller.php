@@ -1705,4 +1705,226 @@ class Adminapicontroller extends MY_AdminController
         $this->db->where('id', $admin->id)->update($this->tb2, array('password' => $this->encType($newPass)));
         $this->respond(true, 'Admin password changed successfully!');
     }
+
+    // ==================== 19. STARLINE EXTRAS (RATES, DECLARE, PREDICTION, SELL/WINNING REPORTS) ====================
+
+    public function starlineRates()
+    {
+        $this->requireAuth();
+        $r = $this->db->limit(1)->get($this->tb34)->row();
+        $this->respond(true, 'Starline rates loaded', array('rates' => $r));
+    }
+
+    public function starlineRatesSave()
+    {
+        $this->requireAuth();
+        $r = $this->db->limit(1)->get($this->tb34)->row();
+        if (!$r) $this->respond(false, 'Starline rates row not found.');
+        $data = array(
+            'single_digit_val_1' => $this->param('single_digit_val_1', $r->single_digit_val_1),
+            'single_digit_val_2' => $this->param('single_digit_val_2', $r->single_digit_val_2),
+            'single_pana_val_1' => $this->param('single_pana_val_1', $r->single_pana_val_1),
+            'single_pana_val_2' => $this->param('single_pana_val_2', $r->single_pana_val_2),
+            'double_pana_val_1' => $this->param('double_pana_val_1', $r->double_pana_val_1),
+            'double_pana_val_2' => $this->param('double_pana_val_2', $r->double_pana_val_2),
+            'tripple_pana_val_1' => $this->param('tripple_pana_val_1', $r->tripple_pana_val_1),
+            'tripple_pana_val_2' => $this->param('tripple_pana_val_2', $r->tripple_pana_val_2)
+        );
+        $this->db->where('game_rate_id', $r->game_rate_id)->update($this->tb34, $data);
+        $this->respond(true, 'Starline game rates updated!');
+    }
+
+    private function computeStarlineWinners($gameId, $date, $panna)
+    {
+        $digit = $this->calcPanaDigit($panna);
+        if ($digit === '') return array('ok' => false, 'error' => 'Valid 3-digit Panna required.');
+
+        $rates = $this->db->limit(1)->get($this->tb34)->row();
+        $rSingle = (float)($rates->single_digit_val_2 ?? 95);
+        $rSP = (float)($rates->single_pana_val_2 ?? 1500);
+        $rDP = (float)($rates->double_pana_val_2 ?? 3000);
+        $rTP = (float)($rates->tripple_pana_val_2 ?? 7000);
+
+        $bids = $this->db->select("b.*, u.user_name, u.mobile, g.game_name")
+            ->from($this->tb37 . ' b')
+            ->join($this->tb3 . ' u', 'u.user_id = b.user_id', 'left')
+            ->join($this->tb35 . ' g', 'g.game_id = b.game_id', 'left')
+            ->where('b.game_id', $gameId)
+            ->where('b.bid_date', $date)
+            ->where('b.pay_status', 0)
+            ->get()
+            ->result();
+
+        $winners = array();
+        $totalBid = 0.0;
+        $totalWin = 0.0;
+        foreach ($bids as $b) {
+            $pts = (float)$b->points;
+            $totalBid += $pts;
+            $win = 0.0;
+            $pt = trim((string)$b->pana);
+            $dg = trim((string)$b->digits);
+            if ($pt === 'Single Digit' && $dg === $digit) $win = ($rSingle / 10.0) * $pts;
+            elseif ($pt === 'Single Pana' && $dg === $panna) $win = ($rSP / 10.0) * $pts;
+            elseif ($pt === 'Double Pana' && $dg === $panna) $win = ($rDP / 10.0) * $pts;
+            elseif (($pt === 'Tripple Pana' || $pt === 'Triple Pana') && $dg === $panna) $win = ($rTP / 10.0) * $pts;
+
+            if ($win > 0) {
+                $totalWin += $win;
+                $winners[] = array(
+                    'bid_id' => (int)$b->bid_id,
+                    'user_id' => (int)$b->user_id,
+                    'user_name' => (string)($b->user_name ?? 'Unknown'),
+                    'mobile' => (string)($b->mobile ?? ''),
+                    'game_name' => (string)($b->game_name ?? ''),
+                    'pana' => $pt,
+                    'digits' => $dg,
+                    'points' => $pts,
+                    'win_amount' => round($win, 2)
+                );
+            }
+        }
+        return array(
+            'ok' => true,
+            'panna' => $panna,
+            'digit' => $digit,
+            'total_bid_points' => round($totalBid, 2),
+            'total_win_amount' => round($totalWin, 2),
+            'profit_loss' => round($totalBid - $totalWin, 2),
+            'winners_count' => count($winners),
+            'winners' => $winners
+        );
+    }
+
+    public function starlineResultWinners()
+    {
+        $this->requireAuth();
+        $gameId = (int)$this->param('game_id');
+        $date = $this->param('date', date('Y-m-d'));
+        $panna = $this->param('panna');
+        $calc = $this->computeStarlineWinners($gameId, $date, $panna);
+        if (!$calc['ok']) $this->respond(false, $calc['error']);
+        unset($calc['ok']);
+        $this->respond(true, 'Starline winners calculated', $calc);
+    }
+
+    public function starlineResultDeclare()
+    {
+        $this->requireAuth();
+        $gameId = (int)$this->param('game_id');
+        $date = $this->param('date', date('Y-m-d'));
+        $panna = $this->param('panna');
+        $calc = $this->computeStarlineWinners($gameId, $date, $panna);
+        if (!$calc['ok']) $this->respond(false, $calc['error']);
+
+        $existing = $this->db->where('game_id', $gameId)->where('result_date', $date)->get($this->tb36)->row();
+        if ($existing && (int)$existing->open_decleare_status === 1) {
+            $this->respond(false, 'Starline result already declared for this game/date.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $token = bin2hex(random_bytes(8));
+        foreach ($calc['winners'] as $w) {
+            $u = $this->db->where('user_id', $w['user_id'])->get($this->tb3)->row();
+            if ($u) {
+                $this->db->where('user_id', $w['user_id'])->update($this->tb3, array(
+                    'wallet_balance' => (float)$u->wallet_balance + (float)$w['win_amount']
+                ));
+            }
+            $this->db->where('bid_id', $w['bid_id'])->update($this->tb37, array('pay_status' => 1));
+            $this->db->insert($this->tb14, array(
+                'user_id' => $w['user_id'],
+                'amount' => $w['win_amount'],
+                'transaction_type' => 1,
+                'transaction_note' => "Starline Winning {$w['game_name']} ({$w['pana']})",
+                'amount_status' => 8,
+                'tx_request_number' => (string)random_int(1000000, 9999999),
+                'insert_date' => $now
+            ));
+        }
+
+        if ($existing) {
+            $this->db->where('id', $existing->id)->update($this->tb36, array(
+                'open_number' => $panna,
+                'open_decleare_status' => 1,
+                'open_decleare_date' => $now,
+                'open_result_token' => $token
+            ));
+        } else {
+            $this->db->insert($this->tb36, array(
+                'game_id' => $gameId,
+                'result_date' => $date,
+                'open_number' => $panna,
+                'open_decleare_status' => 1,
+                'open_decleare_date' => $now,
+                'open_result_token' => $token
+            ));
+        }
+        $this->respond(true, "Starline result declared! {$calc['winners_count']} winners paid Rs.{$calc['total_win_amount']}.");
+    }
+
+    public function starlineReportSell()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("pana, digits, COUNT(*) as bid_count, SUM(points) as total_points")
+            ->from($this->tb37)
+            ->where('bid_date', $date)
+            ->group_by(array('pana', 'digits'))
+            ->order_by('total_points', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->total_points;
+        $this->respond(true, 'Starline sell report loaded', array('date' => $date, 'total_points' => $total, 'items' => $rows));
+    }
+
+    public function starlineReportWinning()
+    {
+        $this->requireAuth();
+        $date = $this->param('date', date('Y-m-d'));
+        $rows = $this->db->select("t.transaction_id, u.user_name, u.mobile, t.amount, t.transaction_note, DATE_FORMAT(t.insert_date, '%d %b %Y %h:%i %p') as tx_time")
+            ->from($this->tb14 . ' t')
+            ->join($this->tb3 . ' u', 'u.user_id = t.user_id', 'left')
+            ->where('t.amount_status', 8)
+            ->like('t.transaction_note', 'Starline')
+            ->where('DATE(t.insert_date)', $date)
+            ->order_by('t.transaction_id', 'DESC')
+            ->limit(100)
+            ->get()
+            ->result();
+        $total = 0;
+        foreach ($rows as $r) $total += (float)$r->amount;
+        $this->respond(true, 'Starline winning report loaded', array('date' => $date, 'total_amount' => $total, 'items' => $rows));
+    }
+
+    // ==================== 20. CLEAR DATA (OTP PROTECTED) ====================
+
+    public function clearDataSendOtp()
+    {
+        $this->requireAuth();
+        $date = $this->param('date');
+        if ($date === '') $this->respond(false, 'Cutoff date is required.');
+        $res = $this->sendOtpEmail('clear_data', $date, "Clear Database Records Before {$date}");
+        if (!$res['ok']) $this->respond(false, $res['error']);
+        $this->respond(true, 'OTP sent to ' . $res['masked_email'], array('masked_email' => $res['masked_email']));
+    }
+
+    public function clearDataExecute()
+    {
+        $this->requireAuth();
+        $date = $this->param('date');
+        $otp = $this->param('otp');
+        if ($date === '') $this->respond(false, 'Cutoff date is required.');
+        $check = $this->verifyOtpCode('clear_data', $date, $otp);
+        if (!$check['ok']) $this->respond(false, $check['error']);
+
+        $this->db->where('bid_date <', $date)->delete($this->tb18);
+        $bidsDeleted = $this->db->affected_rows();
+        $this->db->where('DATE(insert_date) <', $date)->delete($this->tb14);
+        $txDeleted = $this->db->affected_rows();
+
+        $this->respond(true, "Data cleaned before {$date} ({$bidsDeleted} bids & {$txDeleted} wallet records removed).");
+    }
 }
